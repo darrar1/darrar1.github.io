@@ -18,11 +18,12 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;450;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;450;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 
 <style>
 /* ========== tokens (shared with index) ========== */
 :root{
+  --ui:'Space Grotesk',system-ui,sans-serif;
   --pearl:#FBFCFE; --card:#FFFFFF;
   --azure:#1E6FE0; --azure-bright:#2D88FF; --azure-soft:#E7F0FE; --azure-ink:#0B3C8C;
   --ink:#141E36; --slate:#4E5D78; --mist:#64718A; --line:#DEE6F2; --line-strong:#C6D4E8;
@@ -47,10 +48,10 @@ main{ position:relative; z-index:1; }
 .wrap{ width:100%; max-width:var(--max); margin:0 auto; padding:0 40px; }
 :focus-visible{ outline:3px solid var(--azure-bright); outline-offset:3px; }
 ::selection{ background:var(--azure); color:#fff; }
-.note{ font-family:'JetBrains Mono'; font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; color:var(--azure); }
-.note-dim{ font-family:'JetBrains Mono'; font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:var(--mist); }
-.btn{ display:inline-flex; align-items:center; gap:10px; font-family:'JetBrains Mono';
-  font-weight:600; font-size:.82rem; letter-spacing:.08em; text-transform:uppercase;
+.note{ font-family:var(--ui); font-weight:500; font-size:.78rem; letter-spacing:.09em; text-transform:uppercase; color:var(--azure); }
+.note-dim{ font-family:var(--ui); font-weight:500; font-size:.78rem; letter-spacing:.07em; text-transform:uppercase; color:var(--mist); }
+.btn{ display:inline-flex; align-items:center; gap:10px; font-family:var(--ui);
+  font-weight:600; font-size:.92rem; letter-spacing:.06em; text-transform:uppercase;
   padding:15px 26px; border-radius:3px; cursor:pointer; border:1px solid var(--ink);
   color:var(--ink); background:transparent; transition:background .25s, color .25s, border-color .25s, transform .3s var(--ease); }
 .btn .ar{ transition:transform .25s var(--ease); }
@@ -113,7 +114,7 @@ header.scrolled{ border-color:var(--line); }
 /* logo mark styled in revisions kit below */
 /* .loc now static inside .brand (revisions kit) */
 .nav-links{ display:flex; gap:2px; align-items:center; }
-.nav-links a{ font-family:'JetBrains Mono'; font-size:.74rem; letter-spacing:.1em; text-transform:uppercase;
+.nav-links a{ font-family:var(--ui); font-weight:600; font-size:.83rem; letter-spacing:.06em; text-transform:uppercase;
   color:var(--slate); padding:10px 14px; border-radius:3px; transition:color .2s, background .2s; }
 .nav-links .talk{ margin-left:14px; border:1px solid var(--ink); color:var(--ink); border-radius:3px; }
 .nav-links .talk:hover{ background:var(--ink); color:var(--pearl); }
@@ -159,7 +160,7 @@ section .wrap{ position:relative; }
   font-family:'Sora'; font-weight:800; line-height:1; font-size:clamp(6rem,17vw,13rem);
   color:transparent; -webkit-text-stroke:1.5px rgba(30,111,224,.10); will-change:transform; }
 .idx{ display:flex; align-items:baseline; gap:20px; padding-bottom:20px; margin-bottom:52px; position:relative; }
-.idx .n{ font-family:'JetBrains Mono'; font-weight:600; font-size:.85rem; color:var(--azure); }
+.idx .n{ font-family:var(--ui); font-weight:600; font-size:.95rem; color:var(--azure); }
 .idx h2{ font-size:clamp(1.6rem,3.4vw,2.4rem); text-transform:uppercase; }
 .idx .right{ margin-left:auto; }
 .idx::after{ content:""; position:absolute; left:0; bottom:0; height:1px; width:100%;
@@ -175,9 +176,9 @@ section .wrap{ position:relative; }
   border-bottom:1px solid var(--line-strong); margin-top:52px; }
 .meta div{ padding:18px 20px; }
 .meta div + div{ border-left:1px solid var(--line); }
-.meta small{ display:block; font-family:'JetBrains Mono'; font-size:.62rem; letter-spacing:.16em;
+.meta small{ display:block; font-family:var(--ui); font-weight:500; font-size:.69rem; letter-spacing:.09em;
   text-transform:uppercase; color:var(--mist); margin-bottom:5px; }
-.meta b{ font-family:'JetBrains Mono'; font-size:.82rem; color:var(--ink); font-weight:600; }
+.meta b{ font-family:var(--ui); font-size:.92rem; color:var(--ink); font-weight:600; }
 @media (max-width:900px){ .meta{ grid-template-columns:1fr 1fr; } .meta div{ border-bottom:1px solid var(--line); } }
 
 /* stat band */
@@ -210,7 +211,7 @@ section .wrap{ position:relative; }
 
 /* bridges + next project */
 .bridge{ display:flex; justify-content:flex-end; margin-top:64px; }
-.bridge a{ font-family:'JetBrains Mono'; font-size:.74rem; letter-spacing:.14em; text-transform:uppercase;
+.bridge a{ font-family:var(--ui); font-weight:600; font-size:.83rem; letter-spacing:.08em; text-transform:uppercase;
   color:var(--mist); display:inline-flex; align-items:center; gap:10px;
   border-bottom:1px solid var(--line-strong); padding-bottom:6px; transition:color .25s, border-color .25s; }
 .bridge a:hover{ color:var(--azure); border-color:var(--azure); }
@@ -224,9 +225,9 @@ section .wrap{ position:relative; }
 .tb-grid{ display:grid; grid-template-columns:2fr 1fr 1fr 1fr; max-width:var(--max); margin:0 auto; }
 .tb-cell{ padding:22px 26px; border-right:1px solid var(--line); }
 .tb-cell:first-child{ padding-left:40px; } .tb-cell:last-child{ border-right:none; }
-.tb-cell small{ display:block; font-family:'JetBrains Mono'; font-size:.62rem; letter-spacing:.16em;
+.tb-cell small{ display:block; font-family:var(--ui); font-weight:500; font-size:.69rem; letter-spacing:.09em;
   text-transform:uppercase; color:var(--mist); margin-bottom:5px; }
-.tb-cell b{ font-family:'JetBrains Mono'; font-size:.8rem; color:var(--ink); font-weight:600; }
+.tb-cell b{ font-family:var(--ui); font-size:.9rem; color:var(--ink); font-weight:600; }
 @media (max-width:900px){ .tb-grid{ grid-template-columns:1fr 1fr; } .tb-cell{ border-bottom:1px solid var(--line); } }
 @media (max-width:640px){ .tb-grid{ grid-template-columns:1fr; } .tb-cell{ padding-left:22px; } }
 
@@ -235,14 +236,14 @@ section .wrap{ position:relative; }
 ========================================================= */
 .tb-top{ display:flex; align-items:center; justify-content:space-between; gap:20px;
   max-width:var(--max); margin:0 auto; padding:16px 40px; border-bottom:1px solid var(--line); }
-.tb-status{ font-family:'JetBrains Mono'; font-size:.72rem; letter-spacing:.14em;
+.tb-status{ font-family:var(--ui); font-weight:500; font-size:.81rem; letter-spacing:.08em;
   text-transform:uppercase; color:var(--mist); display:inline-flex; align-items:center; gap:10px; }
 .live-dot{ width:8px; height:8px; border-radius:50%; background:#2bd07a;
   animation:livepulse 2.2s ease-out infinite; }
 @keyframes livepulse{ 0%{ box-shadow:0 0 0 0 rgba(43,208,122,.45); }
   70%{ box-shadow:0 0 0 10px rgba(43,208,122,0); } 100%{ box-shadow:0 0 0 0 rgba(43,208,122,0); } }
 .toTop{ flex:0 0 auto;
-  font-family:'JetBrains Mono'; font-weight:600; font-size:.72rem; letter-spacing:.14em;
+  font-family:var(--ui); font-weight:600; font-size:.81rem; letter-spacing:.08em;
   text-transform:uppercase; color:var(--azure); background:var(--card);
   border:1px solid var(--azure); border-radius:3px; padding:10px 16px; cursor:pointer;
   transition:background .25s, color .25s; }
@@ -293,7 +294,7 @@ body.night .toTop:hover{ background:#1E6FE0; }
 ========================================================= */
 .nav-end{ display:flex; align-items:center; gap:6px; }
 .theme-btn{ display:inline-flex; align-items:center; gap:8px; margin-left:8px;
-  font-family:'JetBrains Mono'; font-size:.74rem; letter-spacing:.1em; text-transform:uppercase;
+  font-family:var(--ui); font-weight:500; font-size:.83rem; letter-spacing:.06em; text-transform:uppercase;
   color:var(--slate); background:none; border:1px solid var(--line-strong); border-radius:3px;
   padding:9px 12px; cursor:pointer; transition:color .2s, border-color .2s; }
 .theme-btn:hover{ color:var(--azure); border-color:var(--azure); }
@@ -340,7 +341,7 @@ body.night{ color-scheme:dark; }
     <nav class="nav-links" id="navlinks">
       <a href="index.html">Home</a>
       <a href="about.html">About</a>
-      <a href="images/Resume.pdf" target="_blank" rel="noopener" aria-label="Resume (PDF, opens in a new tab)">Resume <span aria-hidden="true">↗</span></a>
+      <a href="images/Resume.pdf" target="_blank" rel="noopener" aria-label="Resume (PDF, opens in a new tab)">Resume</a>
       <a href="index.html#contact" class="talk">Let's talk</a>
     </nav>
       <button class="theme-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>

@@ -35,12 +35,12 @@ dependencies, no build step**. This is a deliberate brand point (footer says
 ## 3. The design concept — protect it
 
 **"Engineering draft → blueprint."** Pearl paper with a faint drafting grid;
-mono annotations (JetBrains Mono) as the vernacular; hairline rules; sharp
+uppercase UI annotations as the vernacular (Space Grotesk via the `--ui` token since Nov 2026 — he found the old thin JetBrains Mono dull; only the Principles typewriter still uses mono); hairline rules; sharp
 3px-radius buttons; numbered document sections (`01 / Selected work`) with
 `Next — 0X / …` **bridge** links; footer as
 a blueprint **title block**; **night mode** = the draft becoming the blueprint, switched by the header **theme toggle** (saved in localStorage `theme`, defaults to the OS setting)
-(deep navy, glowing grid). Fonts: Sora (display), Inter (body), JetBrains Mono
-(annotations). Tokens live in `:root`; index flips them wholesale under
+(deep navy, glowing grid). Fonts: Sora (display), Inter (body), Space Grotesk
+(annotations, buttons, menu). Tokens live in `:root`; index flips them wholesale under
 `body.night`; about.html uses an indirection layer (`--bg/--fg/--hd/--ln/--srf`)
 instead — **the two pages' variable systems differ; check before copying CSS
 between them.**
@@ -73,7 +73,7 @@ status strip w/ pulsing live-dot + Top button, hover cells, live PH clock
 `HIDDEN REFERENCES`) — fake quotes removed by editorial decision; restore
 instructions in CUSTOMIZE.md §8 (requires renumbering 04–06 back to 05–07).
 
-**about.html** — Swinging ID badge (spring pendulum chasing cursor; the ONLY
+**about.html** — ID badge on a lanyard (Nov 2026 rework: drops in once, real pendulum physics, drag/fling to swing, cursor brushing nudges it, 3D tilt + glare + foil hologram on hover; NO idle sway or cursor-chasing — he found that "cheap, like a flash animation"; status line is the `badge-status` CMS region; the ONLY
 remaining cursor context label: "HI ^_^" on the badge). A1 Intro, A2 Education, A3 Skill depth
 (logo depth chart: size/weight = level, bars draw in tier by tier, logos pop in, glow on hover/hold; 3-cell facts strip),
 A4 Experience accordion. Own loc indicator (A1–A4), letter-hover on heading,
