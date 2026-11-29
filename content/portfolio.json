@@ -1,8 +1,8 @@
 {
   "version": 1,
   "basics": {
-    "now": "Upskilling",
-    "status": "Open to work",
+    "now": "Making a Library ;)",
+    "status": "Open for Internship",
     "rotating": [
       "the web",
       "iOS",
@@ -16,11 +16,11 @@
       },
       {
         "label": "Off-hours",
-        "value": "Projects · games · photos · sleep"
+        "value": "Projects · photos · sleep"
       },
       {
         "label": "Building toward",
-        "value": "Software of my own"
+        "value": "Library"
       }
     ]
   },
@@ -362,15 +362,6 @@
       "key": false,
       "bullets": [
         "Led communications initiatives and coordinated content and messaging for the organization."
-      ]
-    },
-    {
-      "title": "President",
-      "org": "MSEUF Wildcats Esports",
-      "when": "2025",
-      "key": false,
-      "bullets": [
-        "Led student initiatives across esports, gaming, and creative activities."
       ]
     },
     {
