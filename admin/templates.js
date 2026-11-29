@@ -65,6 +65,7 @@ R.heroSpec = (c) => lines(
   `<span class="note-dim">Status: <b style="color:var(--azure)">${esc(c.basics?.status)}</b></span>`,
 );
 R.rotFirst = (c) => esc((c.basics?.rotating || [])[0] || '');
+R.badgeStatus = (c) => esc(c.basics?.status || 'Open to work');
 R.rot = (c) => `const rotList = ${JSON.stringify((c.basics?.rotating || []).map(String)).replace(/</g, '\\u003c')};`;
 
 // ---- index: 01 Selected work (bento) ----
@@ -304,7 +305,7 @@ export const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 // Which regions live on which page, and which template renders them.
 export const PAGES = {
   'index.html': { heroSpec: 'hero-spec', rotFirst: 'rot-first', rot: 'rot', work: 'work', cap: 'cap', creds: 'creds', refs: 'refs' },
-  'about.html': { depth: 'depth', facts: 'facts', exp: 'exp' },
+  'about.html': { badgeStatus: 'badge-status', depth: 'depth', facts: 'facts', exp: 'exp' },
 };
 export const CASE_TEMPLATE = 'work-portal.html';
 const CASE_REGIONS = { caseTitle: 'case-title', caseLoc: 'case-loc', caseMain: 'case-main', caseDoc: 'case-doc' };

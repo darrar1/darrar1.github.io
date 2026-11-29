@@ -42,7 +42,7 @@ Most content is now edited in your private **admin page** instead of in the HTML
 | Socials | index.html | `href="#" target="_blank"` | Put real profile URLs in place of `#` |
 | Rotating hero words | index.html | `rotList` | Edit the list: `['small businesses','student orgs',...]` |
 | Hero spec line | index.html | `Now:` | Edit the two spec items |
-| Resume | about.html | `Resume.pdf` | Your resume lives at `images/Resume.pdf`. To update it, replace that file and keep the exact name (capital R — GitHub Pages is case-sensitive) |
+| Resume | header (every page), Home hero, about.html | `Resume.pdf` | Your resume lives at `images/Resume.pdf`. To update it, replace that file and keep the exact name (capital R — GitHub Pages is case-sensitive) |
 
 **Icon buttons** (Code, Live, View, socials) have no visible text. Their name for screen readers is the `aria-label` (socials) or `data-label` (Code / Live / View) — keep it when you edit the link.
 
@@ -80,7 +80,7 @@ Ctrl+F `work-row`. The projects are a bento grid of 4 tiles — keep the order, 
 - Skills (logos by level): Ctrl+F `SKILLS`. Move a `<li>` line into the Proficient / Working / Exposure column to change its level; copy a line to add a tool (logo names at simpleicons.org)
 - Facts strip (Origin · Off-hours · Building toward): Ctrl+F `class="facts"`
 - Experience accordion: Ctrl+F `acc-item` — title, dates, bullets. Copy a whole `acc-item` to add one.
-- ID badge fields: Ctrl+F `BSIT-2026-001`
+- ID badge fields (school, program, class of): Ctrl+F `Class of` in about.html. The badge's Status comes from the admin's Status field.
 
 ## 7. Principles (index.html)
 Ctrl+F `prin-row`. Each has a `data-fx` (leave it alone) and its text. P.01's text lives in `data-text="..."`.
