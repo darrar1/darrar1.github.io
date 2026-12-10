@@ -18,8 +18,17 @@
  *                      always points at the newest Flash-Lite; use
  *                      gemini-flash-latest for smarter but slower answers)
  *
+ *     DAILY_LIMIT      most AI answers per day for the whole site (default 400)
+ *
+ * Spam protection (always on): per-visitor limits, a site-wide per-minute
+ * cap, spam/repeat detection, and repeated questions answered from a cache
+ * instead of calling Gemini again. Over a limit, the site quietly uses its
+ * free built-in answers.
+ *
+ * Optional, for limits that hold across all of Cloudflare's servers:
+ * Settings → Bindings → Add → KV namespace, variable name ASK_DAR_KV
+ * (create the namespace first under Storage & Databases → KV).
  * Optional binding (Settings → Bindings → Rate limiting), name it RATE_LIMITER.
- * Without it a built-in best-effort limiter is used.
  *
  * Nothing here is secret — the key lives only in Cloudflare's secret store.
  * ---------------------------------------------------------------------------
@@ -36,8 +45,13 @@ const LIMITS = {
   answer: 1500,       // chars returned (the site clips to this too)
   chips: 3,
   chip: 60,
-  perMinute: 8,       // questions per visitor (IP) per minute
-  perHour: 40,        // … and per hour
+  perMinute: 6,       // questions per visitor (IP) per minute
+  perHour: 30,        // … per hour
+  perDay: 60,         // … per day
+  sitePerMinute: 30,  // all visitors together, per Worker instance
+  dailyLimit: 400,    // AI answers per day for the whole site (DAILY_LIMIT overrides)
+  cacheSize: 300,     // remembered answers to repeated questions
+  cacheTtlMs: 6 * 60 * 60 * 1000,
   maxTokens: 1024,
   timeoutMs: 14000,   // the site gives up at 15 s and uses its built-in answer
   contentTtlMs: 5 * 60 * 1000,
@@ -89,7 +103,9 @@ const DROP_KEYS = new Set([
 ]);
 
 let contentCache = { at: 0, text: '' };
-const hits = new Map(); // ip -> [timestamps]
+const hits = new Map();        // ip -> [timestamps]
+let siteHits = [];             // timestamps, all visitors
+const answers = new Map();     // repeated question -> { at, result }
 
 export default {
   async fetch(request, env, ctx) {
@@ -128,10 +144,24 @@ export default {
     const page = String((body && body.page) || '').replace(/[^a-z0-9._\-\/]/gi, '').slice(0, 80) || 'index.html';
     const history = cleanHistory(body && body.history);
 
-    // ---- ask Gemini ----
+    // ---- spam: answered here, Gemini is never called ----
+    const spam = spamReason(question, history);
+    if (spam) return json(spam, 200, cors);
+
+    // ---- ask Gemini (or reuse an earlier answer to the same question) ----
     try {
       const portfolio = await loadPortfolio(env, ctx);
+      const key = history.length ? '' : page + '|' + question.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      const hit = key && answers.get(key);
+      if (hit && Date.now() - hit.at < LIMITS.cacheTtlMs) return json(hit.result, 200, cors);
+      if (!(await dailyAllow(ip, env))) {
+        return json({ answer: 'The assistant is resting for today — please try again tomorrow.', chips: [] }, 429, cors);
+      }
       const result = await askGemini(env, portfolio, history, question, page);
+      if (key) {
+        if (answers.size >= LIMITS.cacheSize) answers.delete(answers.keys().next().value);
+        answers.set(key, { at: Date.now(), result });
+      }
       return json(result, 200, cors);
     } catch (err) {
       console.error('Ask DAR error:', err && err.message);
@@ -226,16 +256,51 @@ async function allow(ip, env) {
   }
   // Best effort: counts per Worker instance (Cloudflare may run several).
   const now = Date.now();
-  const list = (hits.get(ip) || []).filter((t) => now - t < 3600000);
+  siteHits = siteHits.filter((t) => now - t < 60000);
+  if (siteHits.length >= LIMITS.sitePerMinute) return false;
+  const list = (hits.get(ip) || []).filter((t) => now - t < 86400000);
   const lastMinute = list.filter((t) => now - t < 60000).length;
-  if (lastMinute >= LIMITS.perMinute || list.length >= LIMITS.perHour) {
+  const lastHour = list.filter((t) => now - t < 3600000).length;
+  if (lastMinute >= LIMITS.perMinute || lastHour >= LIMITS.perHour || list.length >= LIMITS.perDay) {
     hits.set(ip, list);
     return false;
   }
   list.push(now);
   hits.set(ip, list);
+  siteHits.push(now);
   if (hits.size > 5000) hits.clear(); // keep memory bounded
   return true;
+}
+
+// Daily caps that hold across every Cloudflare server — only if the optional
+// ASK_DAR_KV namespace is bound. Counts only real Gemini calls.
+async function dailyAllow(ip, env) {
+  const kv = env.ASK_DAR_KV;
+  if (!kv) return true;
+  const day = new Date().toISOString().slice(0, 10);
+  const cap = Number(env.DAILY_LIMIT) > 0 ? Number(env.DAILY_LIMIT) : LIMITS.dailyLimit;
+  try {
+    const [site, mine] = await Promise.all([kv.get('site:' + day), kv.get('ip:' + day + ':' + ip)]);
+    if ((Number(site) || 0) >= cap || (Number(mine) || 0) >= LIMITS.perDay) return false;
+    await Promise.all([
+      kv.put('site:' + day, String((Number(site) || 0) + 1), { expirationTtl: 172800 }),
+      kv.put('ip:' + day + ':' + ip, String((Number(mine) || 0) + 1), { expirationTtl: 172800 }),
+    ]);
+  } catch { /* storage hiccup: don't block real visitors */ }
+  return true;
+}
+
+// ---- spam detection ----
+function spamReason(question, history) {
+  const q = question.toLowerCase();
+  const decline = (answer) => ({ answer, chips: ['What has he built?', 'What are his skills?', 'How can I hire him?'] });
+  if (/(https?:\/\/|www\.)\S+/.test(q)) return decline("Links can't be shared here. Ask me something about Daryll's work instead.");
+  if (/(.)\1{14,}/.test(q) || /\b(\w+)\b(?:\W+\1\b){4,}/.test(q)) return decline("That looks like spam. Ask me something about Daryll's work instead.");
+  const letters = (q.match(/\p{L}/gu) || []).length;
+  if (q.length >= 12 && letters / q.length < 0.35) return decline("That looks like spam. Ask me something about Daryll's work instead.");
+  const same = history.filter((m) => m.role === 'user' && m.content.toLowerCase().trim() === q.trim()).length;
+  if (same >= 2) return decline("You've asked that a few times already — try a different question about Daryll.");
+  return null;
 }
 
 // ---- portfolio content (cached for 5 minutes) ----
@@ -247,7 +312,9 @@ async function loadPortfolio(env, ctx) {
     const r = await fetch(site + '/content/portfolio.json', { cf: { cacheTtl: 300, cacheEverything: true } });
     if (!r.ok) throw new Error('content ' + r.status);
     const data = await r.json();
-    contentCache = { at: now, text: JSON.stringify(data, (k, v) => (DROP_KEYS.has(k) ? undefined : v), 1) };
+    const text = JSON.stringify(data, (k, v) => (DROP_KEYS.has(k) ? undefined : v), 1);
+    if (text !== contentCache.text) answers.clear(); // new content → fresh answers
+    contentCache = { at: now, text };
   } catch (err) {
     if (!contentCache.text) throw err; // nothing to fall back to
     contentCache.at = now - LIMITS.contentTtlMs + 60000; // retry in a minute
