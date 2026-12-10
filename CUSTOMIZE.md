@@ -95,6 +95,18 @@ Ctrl+F `tb-cell` — Project / Drawn by / Location / Revision text. Bump the rev
 ## 10. Colors & fonts (advanced)
 All colors live in ONE place: the `:root{...}` block at the top of each file's CSS (`--azure`, `--pearl`, `--ink`...). Night-mode colors are in `body.night{...}`. Change a variable once and it applies everywhere.
 
+## 11. Ask DAR — the chat assistant
+The "Ask DAR" button (bottom-right on every page) answers visitors' questions about you.
+
+- **What it knows:** it reads `content/portfolio.json` live — Projects, Skills, Experience, Credentials, References and Basics are picked up automatically every time you publish. Things it can't find there (who you are, education, email, links, availability, how you work, principles) live in **Admin → Ask DAR (chat)**.
+- **Teach it something new:** Admin → Ask DAR → **Custom answers**. Give an example question, some trigger words (comma-separated) and the answer. Example: question "Do you do photography?", trigger words `photography, camera, photos`.
+- **Safeguards (built in, nothing to set up):** it only talks about you; off-topic questions, private questions (age, address, phone number, relationships, salary, family…), trick prompts ("ignore your instructions…") and rude messages get a polite decline. Max 280 characters per question, 40 questions per visitor session. Everything is shown as plain text, never as HTML.
+- **Privacy:** it runs entirely in the visitor's browser — nothing they type is sent anywhere.
+- **Turn it off:** Admin → Ask DAR → untick "Show the chat on the site" → Publish.
+- **Files:** `assistant.js` (brain + UI) and `assistant.css` (look). Both are loaded on every page, including new case-study pages.
+
+**Upgrading to real AI later.** The site is static, so an AI key must never go in the site's files. The plan: a tiny proxy (e.g. a free Cloudflare Worker) holds the Anthropic API key, adds a strict "only answer about Daryll, using this JSON" system prompt and rate limits, and returns `{ "answer": "...", "chips": [...] }` for a POST of `{ question, history, page }`. Put the proxy's https address in Admin → Ask DAR → **AI endpoint**. The built-in safeguards still run first, and the built-in answers are used automatically if the proxy fails. (Ask Claude to write the Worker when you're ready.)
+
 ## Deploying changes
 Edit locally → check with Live Server → GitHub repo → Add file → Upload files → drag the changed file(s) → Commit changes → wait ~2 min → hard refresh (Ctrl+Shift+R).
 

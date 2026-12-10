@@ -9,6 +9,7 @@ Read `HANDOVER.md` for the design concept and history. These rules exist because
 | Text, photos, links, skills, credentials, experience | `content/portfolio.json` + `images/` | The owner, through the admin page |
 | Markup of CMS sections | `admin/templates.js` | You (Claude), on a design request |
 | Styling, effects, everything else | the page files (`index.html`, `about.html`, `work-portal.html`) | You (Claude) |
+| Chat assistant (Ask DAR) logic + look | `assistant.js`, `assistant.css` (its knowledge = `content/portfolio.json`) | You (Claude) |
 
 ## Hard rules
 

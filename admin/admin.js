@@ -242,6 +242,27 @@ const SECTIONS = [
     fields: [{ k: 'references', type: 'list', itemName: 'reference', max: 10, itemLabel: (r) => r.name || 'New reference',
       newItem: () => ({ text: '', name: '', role: '' }),
       fields: [ta('text', 'Quote (without quotation marks)', 600, { req: true }), t('name', 'Name', 40, { req: true }), t('role', 'Their role', 80)] }] },
+  { id: 'assistant', label: 'Ask DAR (chat)', note: 'The chat assistant on every page. It already reads Projects, Skills, Experience, Credentials, References and Basics by itself — fill in here only what it can’t find there. It answers ONLY from this content and politely declines anything else.',
+    root: (s) => (s.assistant ||= { enabled: true, name: 'DAR', greeting: '', about: '', education: '', location: '', email: '', links: [], availability: '', process: [], principles: '', faq: [], endpoint: '' }),
+    fields: [
+      { k: 'enabled', label: 'Show the chat on the site', type: 'check' },
+      t('name', 'Assistant name', 16, { hint: 'Shown as "Ask DAR".' }),
+      ta('greeting', 'Greeting (first message)', 220),
+      ta('about', 'Who you are (2–3 sentences, third person)', 420),
+      ta('education', 'Education', 300),
+      t('location', 'Based in', 40),
+      t('email', 'Email it gives out', 80),
+      { k: 'links', label: 'Profile links', type: 'list', itemName: 'link', max: 6, itemLabel: (l) => l.label || 'New link',
+        newItem: () => ({ label: '', url: '' }), fields: [t('label', 'Label', 20, { req: true, hint: 'e.g. GitHub' }), url('url', 'Link', { req: true })] },
+      ta('availability', 'Availability (answer to "can I hire him?")', 200),
+      { k: 'process', label: 'How you work — one step per line, "Step — description"', type: 'lines' },
+      ta('principles', 'Principles / values', 400),
+      { k: 'faq', label: 'Custom answers', type: 'list', itemName: 'answer', max: 30, itemLabel: (f) => f.q || 'New answer',
+        newItem: () => ({ q: '', keywords: '', a: '' }),
+        fields: [t('q', 'Example question', 80, { req: true }), t('keywords', 'Trigger words (comma-separated)', 160, { req: true, hint: 'e.g. photography, camera, photos' }),
+          ta('a', 'Answer (plain text)', 500, { req: true })] },
+      url('endpoint', 'AI endpoint (leave empty)', { hint: 'Only for the future AI upgrade — see CUSTOMIZE.md. Empty = built-in answers.' }),
+    ] },
   { id: 'basics', label: 'Basics', note: 'Small bits around the site, and your resume.', root: (s) => s.basics,
     fields: [
       t('role', 'Current role', 60, { hint: 'Home page "Currently" line, e.g. Intern · IT Specialist / Software Development' }),
@@ -499,6 +520,13 @@ function validate(c) {
   (c.credentials?.list || []).forEach((r, i) => { req(r.title, `Credential ${i + 1} title`); link(r.url, `Credential ${i + 1} link`); });
   (c.experience || []).forEach((e, i) => req(e.title, `Experience ${i + 1} role`));
   (c.references || []).forEach((r, i) => { req(r.text, `Reference ${i + 1} quote`); req(r.name, `Reference ${i + 1} name`); });
+  const a = c.assistant;
+  if (a) {
+    (a.links || []).forEach((l, i) => { req(l.label, `Ask DAR link ${i + 1} label`); req(l.url, `Ask DAR link ${i + 1}`); link(l.url, `Ask DAR link ${i + 1}`); });
+    (a.faq || []).forEach((f, i) => { req(f.q, `Ask DAR answer ${i + 1} question`); req(f.keywords, `Ask DAR answer ${i + 1} trigger words`); req(f.a, `Ask DAR answer ${i + 1} text`); });
+    if (a.email && !/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(a.email)) errs.push('Ask DAR email looks wrong');
+    link(a.endpoint, 'Ask DAR AI endpoint');
+  }
   return errs;
 }
 
