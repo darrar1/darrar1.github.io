@@ -309,6 +309,16 @@
   ],
   "experience": [
     {
+      "title": "Intern",
+      "org": "Club Balai Isabel Inc.",
+      "when": "2026 - Now",
+      "key": true,
+      "bullets": [
+        "IT Specialist",
+        "Software Development"
+      ]
+    },
+    {
       "title": "BantAI — Capstone Team Lead",
       "org": "MSEUF",
       "when": "2026",
