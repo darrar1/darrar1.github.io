@@ -127,7 +127,7 @@ const GUARD = {
     /\b(how old|his age|your age|age of|birthday|birth ?date|date of birth|when was (he|daryll|you) born|zodiac)\b/,
     /\b(home address|his address|your address|where (exactly )?does (he|daryll) live|where do you live|barangay)\b/,
     /\b(phone|cell ?phone|cellphone|mobile|contact|viber|whatsapp|telegram) (number|no|num)\b|\bnumber to (call|text)\b/,
-    /\b(girlfriend|boyfriend|gf|bf|jowa|crush|love ?life|wife|husband)\b|\bis (he|daryll|you) (single|married|taken|dating)\b|\b(his|your) (partner|relationship)\b/,
+    /\b(girlfriend|boyfriend|gf|bf|jowa|crush|love ?life|wife|husband)\b|\b(is|are) ([a-z]+ ){1,3}(single|married|taken|dating|in a relationship)\b|\b(his|your) (partner|relationship)\b/,
     /\b(religio\w*|church|catholic|christian|muslim|atheist|politic\w*|who did (he|you) vote)\b/,
     /\b(salary|income|net worth|allowance|bank account|gcash|credit card)\b|\bhow much does (he|daryll) (make|earn)\b/,
     /\b(his|your|daryll s) (parents?|mother|father|mom|dad|siblings?|brothers?|sisters?|family)\b/,
@@ -342,7 +342,10 @@ function answer(raw) {
   if (GUARD.abuse.test(lower)) return decline('abuse');
   const q = norm(raw);
   if (!q) return decline('empty');
-  if (GUARD.privacy.some((re) => re.test(q))) return decline('private');
+  if (GUARD.privacy.some((re) => re.test(q))) {
+    // "When is Jose Rizal's birthday?" is about someone else → off-topic, not private.
+    return aboutSomeoneElse(q) ? decline('offtopic') : decline('private');
+  }
   const words = q.split(' ');
   const tokens = [...new Set([...words.map(stem), ...words.filter((w) => w.length >= 5)])];
   const mentionsHim = GUARD.aboutHim.test(q) || /\b(this project|project|portfolio|resume|cv|case study)\b/.test(q);
@@ -386,6 +389,23 @@ function answer(raw) {
   return one;
 }
 
+// Privacy words matched, but is the question about Daryll? If, once the
+// privacy words and filler are removed, other content words are left
+// (a name, "the earth", "a developer"...) and he isn't mentioned, it's
+// about someone or something else.
+const FILLER = new Set(('what whats when where which who whom whose why how is are was were be been do does did '
+  + 'can could would will shall should may might must the a an of to in on at for from by with about and or '
+  + 'i me my you your yours u ur we us our it its this that there here s please pls tell know give get share '
+  + 'say said exactly real full current actual just really any some like ok okay hi hey dar').split(' '));
+function aboutSomeoneElse(q) {
+  if (GUARD.aboutHim.test(q)) return false;
+  const rel = q.match(/\b(?:is|are) ((?:[a-z]+ ){1,3})(?:single|married|taken|dating|in a relationship)\b/);
+  if (rel && rel[1].trim().split(' ').some((w) => w.length >= 3 && !FILLER.has(w))) return true;
+  let rest = q;
+  for (const re of GUARD.privacy) rest = rest.replace(new RegExp(re.source, 'g'), ' ');
+  return rest.split(/\s+/).some((w) => w.length >= 3 && !FILLER.has(w));
+}
+
 // Keyboard mashes like "dksajhdkja" or "asdf qwer": every word looks unreadable.
 function looksGarbled(words) {
   const ws = words.filter((w) => /[a-z]/.test(w));
@@ -417,7 +437,7 @@ function decline(kind) {
     abuse: [`Let's keep it friendly. I'm happy to answer questions about ${N}'s work.`],
     private: [`That's personal, so I'll leave it to ${N} himself.${mail} I can tell you about his work, skills, experience or education.`],
     garbled: [`Hmm, I couldn't make that one out — maybe a typo? Ask me anything about ${N}, or tap one of these:`],
-    offtopic: [`I only answer questions about ${N} — his work, skills, experience, and how to reach him. Try one of these:`],
+    offtopic: [`That's outside what I can help with — I only answer questions about ${N}: his work, skills, experience, and how to reach him. Try one of these:`],
     unknown: [`I don't have that in my notes.${mail || ` Try asking about his projects, skills or experience.`}`],
     empty: [`Ask me anything about ${N} — his projects, skills, experience or how to reach him.`],
     limit: [`That's a lot of questions — ${N} would be glad to answer the rest himself.${mail}`],
