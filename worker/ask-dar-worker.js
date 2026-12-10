@@ -96,6 +96,8 @@ export default {
       return new Response(null, { status: allowed.has(origin) ? 204 : 403, headers: cors });
     }
     if (request.method === 'GET') {
+      // Open https://<worker>/?check in a browser to test the whole chain.
+      if (new URL(request.url).searchParams.has('check')) return selfCheck(request, env, ctx, cors);
       return json({ ok: true, service: 'Ask DAR' }, 200, cors);
     }
     if (request.method !== 'POST') return json({ error: 'method' }, 405, cors);
@@ -129,12 +131,35 @@ export default {
     } catch (err) {
       console.error('Ask DAR error:', err && err.message);
       // The site falls back to its built-in answers on any non-200.
-      return json({ error: 'upstream' }, 502, cors);
+      const reason = String((err && err.message) || '').split(' ').slice(0, 2).join(' ');
+      return json({ error: 'upstream', reason }, 502, cors);
     }
   },
 };
 
 // ---------------------------------------------------------------------------
+
+// Self-test: shows which step fails and Google's own error message
+// (never the key). Rate limited like normal questions.
+async function selfCheck(request, env, ctx, cors) {
+  const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+  if (!(await allow(ip, env))) return json({ ok: false, step: 'rate limit', error: 'Too many checks, wait a minute.' }, 429, cors);
+  const model = env.MODEL || DEFAULT_MODEL;
+  if (!env.GEMINI_API_KEY) {
+    return json({ ok: false, step: 'secret', error: 'GEMINI_API_KEY is not set. Add it in Settings → Variables and Secrets (type Secret), then Deploy.' }, 200, cors);
+  }
+  let portfolio;
+  try { portfolio = await loadPortfolio(env, ctx); } catch (err) {
+    return json({ ok: false, step: 'portfolio', error: String(err && err.message) }, 200, cors);
+  }
+  try {
+    const t0 = Date.now();
+    const r = await askGemini(env, portfolio, [], 'Who is Daryll, in one sentence?', 'index.html');
+    return json({ ok: true, model, ms: Date.now() - t0, answer: r.answer, chips: r.chips }, 200, cors);
+  } catch (err) {
+    return json({ ok: false, step: 'gemini', model, error: String(err && err.message).slice(0, 500) }, 200, cors);
+  }
+}
 
 function allowedOrigins(env) {
   const site = new URL(env.SITE_URL || DEFAULT_SITE).origin;
@@ -259,6 +284,8 @@ async function askGemini(env, portfolio, history, question, page) {
       headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
       body: JSON.stringify(payload),
     });
+  } catch (err) {
+    throw new Error(err && err.name === 'AbortError' ? 'gemini timeout (took over 14 s)' : 'gemini network ' + (err && err.message));
   } finally {
     clearTimeout(timer);
   }
@@ -273,17 +300,17 @@ async function askGemini(env, portfolio, history, question, page) {
   // Google's own safety filters blocked the question or the answer.
   if (data.promptFeedback && data.promptFeedback.blockReason) return DECLINE;
   const cand = (data.candidates || [])[0];
-  if (!cand) throw new Error('no candidate');
+  if (!cand) throw new Error('gemini no-answer ' + JSON.stringify(data).slice(0, 200));
   const finish = cand.finishReason || 'STOP';
   if (/SAFETY|PROHIBITED|BLOCKLIST|SPII|RECITATION/.test(finish)) return DECLINE;
-  if (finish === 'MAX_TOKENS') throw new Error('answer cut off');
+  if (finish === 'MAX_TOKENS') throw new Error('gemini cut-off (MAX_TOKENS)');
 
   const text = ((cand.content && cand.content.parts) || [])
     .filter((p) => typeof p.text === 'string' && !p.thought)
     .map((p) => p.text)
     .join('');
   let out;
-  try { out = JSON.parse(text); } catch { throw new Error('bad json from model'); }
+  try { out = JSON.parse(text); } catch { throw new Error('gemini bad-json: ' + text.slice(0, 200)); }
 
   const answer = String(out.answer || '')
     .replace(/\*\*|__|`/g, '')           // stray Markdown, just in case
