@@ -261,7 +261,7 @@ const SECTIONS = [
         newItem: () => ({ q: '', keywords: '', a: '' }),
         fields: [t('q', 'Example question', 80, { req: true }), t('keywords', 'Trigger words (comma-separated)', 160, { req: true, hint: 'e.g. photography, camera, photos' }),
           ta('a', 'Answer (plain text)', 500, { req: true })] },
-      url('endpoint', 'AI endpoint (leave empty)', { hint: 'Only for the future AI upgrade — see CUSTOMIZE.md. Empty = built-in answers.' }),
+      url('endpoint', 'AI endpoint', { hint: 'Your Cloudflare Worker address (https://…workers.dev) — setup in CUSTOMIZE.md §11. Empty = built-in answers only.' }),
     ] },
   { id: 'basics', label: 'Basics', note: 'Small bits around the site, and your resume.', root: (s) => s.basics,
     fields: [
