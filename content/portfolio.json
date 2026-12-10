@@ -426,6 +426,6 @@
     ],
     "principles": "Code you can read. Design you can feel. Deadlines you can trust. And AI-assisted, human-accountable: he builds with AI tools the way a carpenter uses power tools — every line is reviewed, understood, and his to maintain.",
     "faq": [],
-    "endpoint": ""
+    "endpoint": "https://ask-dar.dardecides.workers.dev"
   }
 }
