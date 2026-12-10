@@ -41,7 +41,7 @@ Most content is now edited in your private **admin page** instead of in the HTML
 | LinkedIn | index.html | `your-username` | Your real LinkedIn handle |
 | Socials | index.html | `href="#" target="_blank"` | Put real profile URLs in place of `#` |
 | Rotating hero words | index.html | `rotList` | Edit the list: `['small businesses','student orgs',...]` |
-| Hero spec line | index.html | `Now:` | Edit the two spec items |
+| "Currently" line (role + where you work) | Admin → Basics | Current role / Where you work | Edit in the admin, not the HTML |
 | Resume | header (every page), Home hero, about.html | `Resume.pdf` | Your resume lives at `images/Resume.pdf`. To update it, replace that file and keep the exact name (capital R — GitHub Pages is case-sensitive) |
 
 **Icon buttons** (Code, Live, View, socials) have no visible text. Their name for screen readers is the `aria-label` (socials) or `data-label` (Code / Live / View) — keep it when you edit the link.

@@ -244,7 +244,10 @@ const SECTIONS = [
       fields: [ta('text', 'Quote (without quotation marks)', 600, { req: true }), t('name', 'Name', 40, { req: true }), t('role', 'Their role', 80)] }] },
   { id: 'basics', label: 'Basics', note: 'Small bits around the site, and your resume.', root: (s) => s.basics,
     fields: [
-      t('now', 'Hero · "Now"', 40), t('status', 'Status · hero + About ID', 24),
+      t('role', 'Current role', 60, { hint: 'Home page "Currently" line, e.g. Intern · IT Specialist / Software Development' }),
+      t('org', 'Where you work', 50, { hint: 'Company or organisation — shown after "at"' }),
+      url('orgUrl', 'Company website (optional)'),
+      t('status', 'Status · About ID badge', 24),
       { k: 'rotating', label: 'Hero · rotating words', type: 'lines', hint: 'One per line — "I build web and mobile apps for …"' },
       { k: 'facts', label: 'About · facts strip (up to 3)', type: 'list', itemName: 'fact', max: 3, itemLabel: (f) => f.label || 'New fact',
         newItem: () => ({ label: '', value: '' }), fields: [t('label', 'Label', 20, { req: true }), t('value', 'Value', 40)] },

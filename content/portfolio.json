@@ -1,7 +1,9 @@
 {
   "version": 1,
   "basics": {
-    "now": "Intern at Club Balai Isabel",
+    "role": "Intern · IT Specialist / Software Development",
+    "org": "Club Balai Isabel",
+    "orgUrl": "",
     "status": "Intern",
     "rotating": [
       "the web",
