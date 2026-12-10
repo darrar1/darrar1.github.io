@@ -22,12 +22,19 @@ const HOVER = matchMedia('(hover: hover)').matches;
 const MAX_LEN = 280;          // characters per question
 const MAX_TURNS = 40;         // questions per browser session
 const MIN_GAP = 700;          // ms between questions
+const BURST = { n: 7, ms: 20000, lock: 20000 }; // >7 questions in 20 s → 20 s pause
+const AI_PER_DAY = 30;        // AI answers per browser per day; after that, built-in answers only
 const PAGE = (decodeURIComponent(location.pathname.split('/').pop() || '') || 'index.html').toLowerCase();
 
 const SS = {
   get(k, d) { try { const v = sessionStorage.getItem('qa:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { sessionStorage.setItem('qa:' + k, JSON.stringify(v)); } catch { /* private mode */ } },
   del(k) { try { sessionStorage.removeItem('qa:' + k); } catch { /* ignore */ } },
+};
+// Same, but survives closing the tab (used for the daily AI budget).
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem('qa:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('qa:' + k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
 
 // ---------------------------------------------------------------------------
@@ -406,6 +413,17 @@ function aboutSomeoneElse(q) {
   return rest.split(/\s+/).some((w) => w.length >= 3 && !FILLER.has(w));
 }
 
+// Spam: links, one character hammered ("!!!!!!!!"), one word repeated
+// ("buy buy buy buy buy"), or mostly symbols. Declined without the AI.
+function looksSpammy(text) {
+  const t = String(text);
+  if (/(https?:\/\/|www\.)\S+/i.test(t)) return true;
+  if (/(.)\1{14,}/.test(t)) return true;
+  if (/\b(\w+)\b(?:\W+\1\b){4,}/i.test(t)) return true;
+  const letters = (t.match(/\p{L}/gu) || []).length;
+  return t.length >= 12 && letters / t.length < 0.35;
+}
+
 // Keyboard mashes like "dksajhdkja" or "asdf qwer": every word looks unreadable.
 function looksGarbled(words) {
   const ws = words.filter((w) => /[a-z]/.test(w));
@@ -436,6 +454,8 @@ function decline(kind, sure = false) {
     inject: [`I can't do that. I only answer questions about ${N} — his work, skills, experience and how to reach him.`],
     abuse: [`Let's keep it friendly. I'm happy to answer questions about ${N}'s work.`],
     private: [`That's personal, so I'll leave it to ${N} himself.${mail} I can tell you about his work, skills, experience or education.`],
+    spam: [`That looks like spam, so I'll skip it. Ask me something about ${N} — his work, skills or how to reach him.`],
+    burst: ['Whoa, that\'s a lot of messages at once. Give me about 20 seconds, then ask again.'],
     garbled: [`Hmm, I couldn't make that one out — maybe a typo? Ask me anything about ${N}, or tap one of these:`],
     offtopic: [`That's outside what I can help with — I only answer questions about ${N}: his work, skills, experience, and how to reach him. Try one of these:`],
     unknown: [`I don't have that in my notes.${mail || ` Try asking about his projects, skills or experience.`}`],
@@ -1044,7 +1064,21 @@ function showThinking() {
 }
 
 // Built-in decisions the AI is never asked to second-guess.
-const LOCAL_ONLY = new Set(['inject', 'abuse', 'empty', 'private', 'offtopic!', 'limit', 'slow']);
+const LOCAL_ONLY = new Set(['inject', 'abuse', 'empty', 'private', 'offtopic!', 'limit', 'slow', 'spam', 'burst']);
+let lockUntil = 0;
+
+// AI answers already given in this tab, so repeats and re-tapped chips cost nothing.
+function aiCacheKey(text) { return PAGE + '|' + norm(text).replace(/\s+/g, ' ').trim(); }
+function aiBudgetLeft() {
+  const day = new Date().toISOString().slice(0, 10);
+  const b = LS.get('ai', { day, n: 0 });
+  return b.day === day ? AI_PER_DAY - b.n : AI_PER_DAY;
+}
+function spendAiBudget() {
+  const day = new Date().toISOString().slice(0, 10);
+  const b = LS.get('ai', { day, n: 0 });
+  LS.set('ai', b.day === day ? { day, n: b.n + 1 } : { day, n: 1 });
+}
 
 async function send(text) {
   text = String(text || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, MAX_LEN);
@@ -1052,6 +1086,11 @@ async function send(text) {
   const now = Date.now();
   input.value = ''; counter.textContent = '';
   addMe(text);
+  // Flood control: too many questions in a short time → short pause.
+  if (now < lockUntil) { addBot(decline('burst')); return; }
+  const recent = SS.get('burst', []).filter((t) => now - t < BURST.ms);
+  recent.push(now); SS.set('burst', recent);
+  if (recent.length > BURST.n) { lockUntil = now + BURST.lock; SS.set('burst', []); addBot(decline('burst')); return; }
   if (now - lastSend < MIN_GAP) { addBot(decline('slow')); return; }
   lastSend = now;
   const turns = SS.get('turns', 0) + 1; SS.set('turns', turns);
@@ -1061,14 +1100,23 @@ async function send(text) {
   try {
     if (turns > MAX_TURNS) ans = decline('limit');
     else {
-      ans = answer(text);
+      ans = looksSpammy(text) ? decline('spam') : answer(text);
       // The built-in brain only understands plain English. Anything it couldn't place
       // (typos, broken English, Tagalog, other languages, unusual questions) goes to the
       // AI, which follows the same on-topic rules. Only firm local decisions stay local.
-      if (K.endpoint && !LOCAL_ONLY.has(ans.kind)) {
+      const cache = SS.get('aicache', {});
+      const key = aiCacheKey(text);
+      if (K.endpoint && !LOCAL_ONLY.has(ans.kind) && (cache[key] || aiBudgetLeft() > 0)) {
         try {
           const past = chat.slice(-7, -1).map((m) => ({ role: m.who === 'me' ? 'user' : 'assistant', text: m.who === 'me' ? m.text : (m.ans.t || []).join(' ') }));
-          const r = await askRemote(text, past);
+          let r = cache[key];
+          if (!r) {
+            spendAiBudget();
+            r = await askRemote(text, past);
+            const keys = Object.keys(cache);
+            if (keys.length >= 30) delete cache[keys[0]];
+            cache[key] = r; SS.set('aicache', cache);
+          }
           ans = ans.kind
             ? { t: r.t, chips: r.chips.length ? r.chips : DEFAULT_CHIPS() }   // replaces a built-in decline
             : { ...ans, t: r.t, chips: r.chips.length ? r.chips : ans.chips };

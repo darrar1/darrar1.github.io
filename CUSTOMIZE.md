@@ -126,6 +126,16 @@ With the AI on, it understands typos, broken English, Tagalog/Taglish and other 
 5. **Test it.** Open your Worker's address — `https://ask-dar.dardecides.workers.dev`. You should see `{"ok":true,"service":"Ask DAR"}`.
 6. **Connect the site.** Admin (Shift + |) → **Ask DAR (chat) → AI endpoint** → paste that address → **Publish**. After ~2 minutes the chat's status reads "AI-assisted · on topic only".
 
+**Spam protection (built in, no setup).** Spam never reaches Gemini, and abuse can't cost you money:
+
+| Layer | What it stops |
+|---|---|
+| Visitor's browser | Links, character floods ("!!!!!…"), one word repeated, symbol junk → declined instantly. More than 7 questions in 20 s → 20-second pause. The same question asked again (or a suggestion tapped twice) → the earlier AI answer is reused. Max 30 AI answers per browser per day, then built-in answers. |
+| Worker (holds even if someone skips your site) | Only your site may call it. Per visitor: 6 a minute, 30 an hour, 60 a day. All visitors together: 30 a minute. Spam/repeat checks again. Repeated questions answered from memory instead of calling Gemini. Over any limit → the site quietly uses its free built-in answers. |
+| Google & Cloudflare | Gemini's free tier just stops for the day when its quota is used up — it never bills you **as long as you don't turn on billing in AI Studio / Google Cloud**. Cloudflare's free plan likewise stops (no charge) at 100,000 requests a day. |
+
+*Optional — stronger daily limits.* The Worker's per-day counters live in memory, and Cloudflare runs your Worker on many servers. To make "60 a day per visitor" and a site-wide daily cap exact: Cloudflare → **Storage & Databases → KV → Create** (name it `ask-dar`), then **ask-dar Worker → Settings → Bindings → Add → KV namespace**, variable name `ASK_DAR_KV`, pick the namespace → Deploy. Set the site-wide cap with a Text variable `DAILY_LIMIT` (default 400 AI answers a day).
+
 **Not getting AI answers?** If the chat says "AI-assisted" but answers in the built-in style (it fell back), open `https://ask-dar.dardecides.workers.dev/?check`. It runs one test question and shows either `"ok": true` with Gemini's answer, or which step failed and Google's error message: `secret` = add/re-deploy `GEMINI_API_KEY`; `404 … not found` = set the `MODEL` variable to another model name; `429` = free quota used up; `User location is not supported` = Google blocks the region the request came from.
 
 **Optional settings** (Worker → Settings → Variables, type *Text*):
@@ -134,6 +144,7 @@ With the AI on, it understands typos, broken English, Tagalog/Taglish and other 
 |---|---|
 | `MODEL` | Which Gemini model answers. Default `gemini-flash-lite-latest` (fast, most generous free limits; always the newest Flash-Lite). `gemini-flash-latest` gives smarter answers but is slower and has a smaller free daily quota. |
 | `ALLOWED_ORIGINS` | Extra sites allowed to use the Worker, comma-separated — e.g. `http://localhost:8080` to test with a local server. Your GitHub Pages address is always allowed. |
+| `DAILY_LIMIT` | Most AI answers per day for the whole site (default 400). Needs the optional `ASK_DAR_KV` binding above to be exact. |
 | `SITE_URL` | Where `content/portfolio.json` is read from. Default `https://darrar1.github.io`; change it only if you move to your own domain. |
 
 For a stronger rate limit across all of Cloudflare's servers, add a **Rate limiting** binding named `RATE_LIMITER` (Settings → Bindings) if your dashboard offers it; the Worker uses it automatically. Without it, the built-in limiter still applies per server.
