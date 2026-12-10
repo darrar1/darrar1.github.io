@@ -126,6 +126,8 @@ The built-in safeguards in the browser still run first, and if the Worker is slo
 5. **Test it.** Open your Worker's address — `https://ask-dar.dardecides.workers.dev`. You should see `{"ok":true,"service":"Ask DAR"}`.
 6. **Connect the site.** Admin (Shift + |) → **Ask DAR (chat) → AI endpoint** → paste that address → **Publish**. After ~2 minutes the chat's status reads "AI-assisted · on topic only".
 
+**Not getting AI answers?** If the chat says "AI-assisted" but answers in the built-in style (it fell back), open `https://ask-dar.dardecides.workers.dev/?check`. It runs one test question and shows either `"ok": true` with Gemini's answer, or which step failed and Google's error message: `secret` = add/re-deploy `GEMINI_API_KEY`; `404 … not found` = set the `MODEL` variable to another model name; `429` = free quota used up; `User location is not supported` = Google blocks the region the request came from.
+
 **Optional settings** (Worker → Settings → Variables, type *Text*):
 
 | Name | What it does |
