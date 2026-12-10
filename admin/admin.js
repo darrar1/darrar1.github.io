@@ -265,6 +265,7 @@ const SECTIONS = [
     ] },
   { id: 'basics', label: 'Basics', note: 'Small bits around the site, and your resume.', root: (s) => s.basics,
     fields: [
+      img('portrait', 'Profile photo', 1200, { hint: 'Shown in the Home page hero and on the About page ID badge. A portrait photo (taller than wide) with your face near the top works best.' }),
       t('role', 'Current role', 60, { hint: 'Home page "Currently" line, e.g. Intern · IT Specialist / Software Development' }),
       t('org', 'Where you work', 50, { hint: 'Company or organisation — shown after "at"' }),
       url('orgUrl', 'Company website (optional)'),
@@ -383,7 +384,7 @@ function fieldEl(obj, f) {
         file.value = '';
       });
       draw();
-      row.append(label, h('div', { class: 'img-field' }, thumb, h('div', {}, file, info), rm));
+      row.append(label, h('div', { class: 'img-field' }, thumb, h('div', {}, file, info), rm), hint || '');
       break;
     }
     case 'pdf': {
