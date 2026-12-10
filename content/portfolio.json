@@ -1,7 +1,9 @@
 {
   "version": 1,
   "basics": {
-    "now": "Intern at Club Balai Isabel",
+    "role": "Intern · IT Specialist / Software Development",
+    "org": "Club Balai Isabel",
+    "orgUrl": "",
     "status": "Intern",
     "rotating": [
       "the web",
@@ -308,6 +310,13 @@
     }
   ],
   "experience": [
+    {
+      "title": "IT Specialist / Software Development Intern",
+      "org": "Club Balai Isabel",
+      "when": "2026 — Now",
+      "key": true,
+      "bullets": []
+    },
     {
       "title": "BantAI — Capstone Team Lead",
       "org": "MSEUF",

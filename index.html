@@ -123,6 +123,19 @@ header.scrolled{ border-color:var(--line); }
 .hero .spec{ display:flex; gap:26px; flex-wrap:wrap; margin-bottom:34px;
   opacity:0; }
 .hero .spec .note-dim b{ color:var(--ink); font-weight:600; }
+/* "Currently" line — role + employer, edited in the admin (Basics) */
+.now-line{ display:flex; align-items:center; flex-wrap:wrap; gap:10px 16px; margin:0; }
+.now-tag{ display:inline-flex; align-items:center; gap:9px; padding:6px 11px 6px 10px;
+  border:1px solid var(--line); border-radius:3px; background:var(--card);
+  font-family:var(--ui); font-weight:600; font-size:.74rem; letter-spacing:.1em; text-transform:uppercase; color:var(--azure); }
+.now-what{ font-family:var(--ui); font-size:1rem; color:var(--mist); line-height:1.45; }
+.now-what b{ color:var(--ink); font-weight:600; }
+.now-at{ color:var(--mist); }
+.now-what .now-org{ color:var(--azure); font-weight:600; text-decoration:none; }
+a.now-org{ border-bottom:1px solid color-mix(in srgb, var(--azure) 35%, transparent); transition:border-color .25s; }
+a.now-org:hover{ border-color:var(--azure); }
+a.now-org .ar{ display:inline-block; margin-left:3px; font-size:.85em; transition:transform .3s var(--ease); }
+a.now-org:hover .ar{ transform:translate(2px,-2px); }
 .display{ position:relative; z-index:2; font-family:'Sora'; font-weight:800; color:var(--ink);
   font-size:clamp(3.4rem,11.5vw,8.6rem); line-height:.94; letter-spacing:-.045em; text-transform:uppercase; }
 .display .row{ display:block; overflow:hidden; }
@@ -861,8 +874,10 @@ body.night{ color-scheme:dark; }
   <div class="wrap">
     <div class="spec">
       <!-- CMS:hero-spec -->
-      <span class="note-dim">Now: <b>Intern at Club Balai Isabel</b></span>
-      <span class="note-dim">Status: <b style="color:var(--azure)">Intern</b></span>
+      <p class="now-line">
+        <span class="now-tag"><span class="live-dot" aria-hidden="true"></span>Currently</span>
+        <span class="now-what"><b>Intern · IT Specialist / Software Development</b> <span class="now-at">at</span> <b class="now-org">Club Balai Isabel</b></span>
+      </p>
       <!-- /CMS:hero-spec -->
     </div>
 

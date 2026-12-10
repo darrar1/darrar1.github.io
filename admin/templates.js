@@ -60,10 +60,20 @@ const lines = (...xs) => xs.flat(Infinity).filter((x) => x !== null && x !== und
 export const R = {};
 
 // ---- index: hero spec line + rotating word ----
-R.heroSpec = (c) => lines(
-  `<span class="note-dim">Now: <b>${esc(c.basics?.now)}</b></span>`,
-  `<span class="note-dim">Status: <b style="color:var(--azure)">${esc(c.basics?.status)}</b></span>`,
-);
+// "Currently" line: role + where you work. Falls back to the older one-line `now` field.
+R.heroSpec = (c) => {
+  const b = c.basics || {}, role = b.role || b.now, org = b.org, link = href(b.orgUrl);
+  if (!role && !org) return '';
+  const orgHtml = !org ? '' : link && link !== '#'
+    ? ` <span class="now-at">at</span> <a class="now-org" href="${attr(link)}" target="_blank" rel="noopener">${esc(org)}<span class="ar" aria-hidden="true">↗</span></a>`
+    : ` <span class="now-at">at</span> <b class="now-org">${esc(org)}</b>`;
+  return lines(
+    '<p class="now-line">',
+    `  <span class="now-tag"><span class="live-dot" aria-hidden="true"></span>Currently</span>`,
+    `  <span class="now-what"><b>${esc(role)}</b>${orgHtml}</span>`,
+    '</p>',
+  );
+};
 R.rotFirst = (c) => esc((c.basics?.rotating || [])[0] || '');
 R.badgeStatus = (c) => esc(c.basics?.status || 'Open to work');
 R.rot = (c) => `const rotList = ${JSON.stringify((c.basics?.rotating || []).map(String)).replace(/</g, '\\u003c')};`;
