@@ -2,8 +2,8 @@
   "version": 1,
   "basics": {
     "portrait": "images/profile-photo-1f2ef2.jpg",
-    "role": "Intern · IT Specialist / Software Development",
-    "org": "Club Balai Isabel",
+    "role": "IT Specialist / Software Development Intern",
+    "org": "Club Balai Isabel Inc.",
     "orgUrl": "",
     "status": "Intern",
     "rotating": [
@@ -312,7 +312,7 @@
   ],
   "experience": [
     {
-      "title": "Intern",
+      "title": "IT Specialist / Software Development Intern",
       "org": "Club Balai Isabel Inc.",
       "when": "2026 - Now",
       "key": true,
