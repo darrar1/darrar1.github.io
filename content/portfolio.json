@@ -311,11 +311,14 @@
   ],
   "experience": [
     {
-      "title": "IT Specialist / Software Development Intern",
-      "org": "Club Balai Isabel",
-      "when": "2026 — Now",
+      "title": "Intern",
+      "org": "Club Balai Isabel Inc.",
+      "when": "2026 - Now",
       "key": true,
-      "bullets": []
+      "bullets": [
+        "IT Specialist",
+        "Software Development"
+      ]
     },
     {
       "title": "BantAI — Capstone Team Lead",
