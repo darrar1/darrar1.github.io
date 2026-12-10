@@ -1,21 +1,22 @@
 /**
- * Ask DAR — AI proxy (Cloudflare Worker)
+ * Ask DAR — AI proxy (Cloudflare Worker, Google Gemini)
  * ---------------------------------------------------------------------------
  * The portfolio is a static site, so it can't hold an API key. This Worker
  * does: the chat in assistant.js POSTs { question, history, page } here, the
- * Worker asks Claude (Anthropic API) with a strict "only talk about Daryll,
- * only from this portfolio" system prompt, and answers { answer, chips }.
+ * Worker asks Gemini with a strict "only talk about Daryll, only from this
+ * portfolio" instruction, and answers { answer, chips }.
  *
  * Paste this whole file into a Cloudflare Worker (see CUSTOMIZE.md §11),
  * then add ONE secret in the Worker's settings:
- *     ANTHROPIC_API_KEY   your key from console.anthropic.com
+ *     GEMINI_API_KEY   your free key from aistudio.google.com → Get API key
  *
  * Optional variables (Settings → Variables), all have safe defaults:
  *     SITE_URL         where portfolio.json lives   (default https://darrar1.github.io)
  *     ALLOWED_ORIGINS  extra comma-separated origins allowed to call this,
  *                      e.g. http://localhost:8080 while testing locally
- *     MODEL            Claude model id               (default below; claude-haiku-5-5
- *                      is far cheaper if you want to save money)
+ *     MODEL            Gemini model id (default below — Google's alias that
+ *                      always points at the newest Flash-Lite; use
+ *                      gemini-flash-latest for smarter but slower answers)
  *
  * Optional binding (Settings → Bindings → Rate limiting), name it RATE_LIMITER.
  * Without it a built-in best-effort limiter is used.
@@ -25,9 +26,8 @@
  */
 
 const DEFAULT_SITE = 'https://darrar1.github.io';
-const DEFAULT_MODEL = 'claude-opus-5-5';
-const API_URL = 'https://api.anthropic.com/v1/messages';
-const API_VERSION = '2026-10-21';
+const DEFAULT_MODEL = 'gemini-flash-lite-latest';
+const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
 const LIMITS = {
   question: 400,      // chars (the site itself caps at 280)
@@ -38,20 +38,19 @@ const LIMITS = {
   chip: 60,
   perMinute: 8,       // questions per visitor (IP) per minute
   perHour: 40,        // … and per hour
-  maxTokens: 2048,    // includes the model's (hidden) thinking
+  maxTokens: 1024,
   timeoutMs: 14000,   // the site gives up at 15 s and uses its built-in answer
   contentTtlMs: 5 * 60 * 1000,
 };
 
-// The answer must come back as this JSON shape (structured outputs).
+// The answer must come back as this JSON shape (Gemini structured output).
 const ANSWER_SCHEMA = {
-  type: 'object',
+  type: 'OBJECT',
   properties: {
-    answer: { type: 'string' },
-    chips: { type: 'array', items: { type: 'string' } },
+    answer: { type: 'STRING' },
+    chips: { type: 'ARRAY', items: { type: 'STRING' } },
   },
   required: ['answer', 'chips'],
-  additionalProperties: false,
 };
 
 const RULES = `You are DAR, the assistant built into the portfolio website of Daryll Celestial. Visitors (recruiters, clients, classmates) ask you about Daryll.
@@ -101,7 +100,7 @@ export default {
     }
     if (request.method !== 'POST') return json({ error: 'method' }, 405, cors);
     if (!allowed.has(origin)) return json({ error: 'origin' }, 403, cors);
-    if (!env.ANTHROPIC_API_KEY) return json({ error: 'not configured' }, 503, cors);
+    if (!env.GEMINI_API_KEY) return json({ error: 'not configured' }, 503, cors);
 
     // ---- rate limit (per visitor IP) ----
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -122,10 +121,10 @@ export default {
     const page = String((body && body.page) || '').replace(/[^a-z0-9._\-\/]/gi, '').slice(0, 80) || 'index.html';
     const history = cleanHistory(body && body.history);
 
-    // ---- ask Claude ----
+    // ---- ask Gemini ----
     try {
       const portfolio = await loadPortfolio(env, ctx);
-      const result = await askClaude(env, portfolio, history, question, page);
+      const result = await askGemini(env, portfolio, history, question, page);
       return json(result, 200, cors);
     } catch (err) {
       console.error('Ask DAR error:', err && err.message);
@@ -226,46 +225,38 @@ async function loadPortfolio(env, ctx) {
   return contentCache.text;
 }
 
-// ---- the Claude call ----
-async function askClaude(env, portfolio, history, question, page) {
+// ---- the Gemini call ----
+const DECLINE = {
+  answer: "I can only help with questions about Daryll and his work. Want to see his projects?",
+  chips: ['What has he built?', 'Is he open to work?'],
+};
+
+async function askGemini(env, portfolio, history, question, page) {
+  const model = String(env.MODEL || DEFAULT_MODEL).replace(/[^a-z0-9.\-]/gi, '');
+  const payload = {
+    systemInstruction: {
+      parts: [{ text: RULES + '\n\n<portfolio>\n' + portfolio + '\n</portfolio>' }],
+    },
+    contents: [
+      ...history.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+      { role: 'user', parts: [{ text: `<visitor_page>${page}</visitor_page>\n<visitor_question>\n${question}\n</visitor_question>` }] },
+    ],
+    generationConfig: {
+      temperature: 0.4,
+      maxOutputTokens: LIMITS.maxTokens,
+      responseMimeType: 'application/json',
+      responseSchema: ANSWER_SCHEMA,
+    },
+  };
+
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), LIMITS.timeoutMs);
-  const model = env.MODEL || DEFAULT_MODEL;
-  // Haiku models have no server-side fallback; the others do.
-  const useFallback = !/haiku/i.test(model);
-  const payload = {
-    model,
-    max_tokens: LIMITS.maxTokens,
-    // Chat answers don't need deep reasoning: low effort = faster and cheaper.
-    output_config: { effort: 'low', format: { type: 'json_schema', schema: ANSWER_SCHEMA } },
-    // The rules + portfolio never change between visitors, so they are cached
-    // (the cache_control marker sits on the last stable block).
-    system: [
-      { type: 'text', text: RULES },
-      { type: 'text', text: '<portfolio>\n' + portfolio + '\n</portfolio>', cache_control: { type: 'ephemeral' } },
-    ],
-    messages: [
-      ...history,
-      { role: 'user', content: `<visitor_page>${page}</visitor_page>\n<visitor_question>\n${question}\n</visitor_question>` },
-    ],
-  };
-  const headers = {
-    'content-type': 'application/json',
-    'x-api-key': env.ANTHROPIC_API_KEY,
-    'anthropic-version': API_VERSION,
-  };
-  if (useFallback) {
-    // If a safety filter declines, the API retries on its recommended fallback model.
-    payload.fallbacks = 'default';
-    headers['anthropic-beta'] = 'server-side-fallback-2026-07-01';
-  }
-
   let res;
   try {
-    res = await fetch(API_URL, {
+    res = await fetch(API_BASE + model + ':generateContent', {
       method: 'POST',
       signal: ctl.signal,
-      headers,
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
       body: JSON.stringify(payload),
     });
   } finally {
@@ -273,17 +264,24 @@ async function askClaude(env, portfolio, history, question, page) {
   }
 
   if (!res.ok) {
+    // 429 = the free daily/minute quota is used up; the site then uses its built-in answers.
     const detail = await res.text().catch(() => '');
-    throw new Error(`anthropic ${res.status} ${detail.slice(0, 300)}`);
+    throw new Error(`gemini ${res.status} ${detail.slice(0, 300)}`);
   }
-  const msg = await res.json();
+  const data = await res.json();
 
-  if (msg.stop_reason === 'refusal') {
-    return { answer: "I can only help with questions about Daryll and his work. Want to see his projects?", chips: ['What has he built?', 'Is he open to work?'] };
-  }
-  if (msg.stop_reason === 'max_tokens') throw new Error('answer cut off');
+  // Google's own safety filters blocked the question or the answer.
+  if (data.promptFeedback && data.promptFeedback.blockReason) return DECLINE;
+  const cand = (data.candidates || [])[0];
+  if (!cand) throw new Error('no candidate');
+  const finish = cand.finishReason || 'STOP';
+  if (/SAFETY|PROHIBITED|BLOCKLIST|SPII|RECITATION/.test(finish)) return DECLINE;
+  if (finish === 'MAX_TOKENS') throw new Error('answer cut off');
 
-  const text = (msg.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('');
+  const text = ((cand.content && cand.content.parts) || [])
+    .filter((p) => typeof p.text === 'string' && !p.thought)
+    .map((p) => p.text)
+    .join('');
   let out;
   try { out = JSON.parse(text); } catch { throw new Error('bad json from model'); }
 
