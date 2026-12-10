@@ -10,6 +10,7 @@ Read `HANDOVER.md` for the design concept and history. These rules exist because
 | Markup of CMS sections | `admin/templates.js` | You (Claude), on a design request |
 | Styling, effects, everything else | the page files (`index.html`, `about.html`, `work-portal.html`) | You (Claude) |
 | Chat assistant (Ask DAR) logic + look | `assistant.js`, `assistant.css` (its knowledge = `content/portfolio.json`) | You (Claude) |
+| Ask DAR AI proxy (Cloudflare Worker, deployed by the owner — not by GitHub Pages) | `worker/ask-dar-worker.js`. Never put an API key in the repo; it is the Worker secret `ANTHROPIC_API_KEY`. Keep the `{question, history, page}` → `{answer, chips}` contract in step with `askRemote()` in `assistant.js`. | You (Claude); the owner re-pastes it into Cloudflare |
 
 ## Hard rules
 
