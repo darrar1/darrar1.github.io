@@ -48,7 +48,7 @@ Most content is now edited in your private **admin page** instead of in the HTML
 
 ## 2. Images
 All images live in the `images/` folder. Ctrl+F `images/` in each file to see what is expected:
-- `images/portrait.jpg` — hero portrait + About ID badge
+- Profile photo (hero portrait + About ID badge) — change it in **Admin → Basics → Profile photo** (Choose File → Publish). `images/portrait.jpg` is the original/fallback.
 - `images/cert-featured.jpg` — featured certificate screenshot
 - `images/case-portal-1.jpg`, `case-portal-2.jpg` — case-study screens
 Resize photos to about 1500px wide before adding (smaller file = faster site).

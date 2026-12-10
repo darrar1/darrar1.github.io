@@ -1,6 +1,7 @@
 {
   "version": 1,
   "basics": {
+    "portrait": "images/portrait.jpg",
     "role": "Intern · IT Specialist / Software Development",
     "org": "Club Balai Isabel",
     "orgUrl": "",
