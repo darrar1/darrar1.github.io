@@ -168,3 +168,6 @@ them equal.
 
 **References are live** and edited in the admin page (Admin → References). Only add real quotes, with the person’s permission.
 
+
+## Share image (link preview)
+`images/share-card.jpg` (2400×1260) is what Facebook, Messenger, LinkedIn and X show when someone pastes your link — set by the `og:` tags in the `<head>` of `index.html` and `about.html`. It's a fixed picture: if you change your photo or role in the admin, ask Claude to re-make it. After replacing it, paste your link into developers.facebook.com/tools/debug and click **Scrape Again** so Facebook drops its old copy.
