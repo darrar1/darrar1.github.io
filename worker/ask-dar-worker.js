@@ -276,14 +276,21 @@ async function askGemini(env, portfolio, history, question, page) {
 
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), LIMITS.timeoutMs);
+  const started = Date.now();
+  const call = () => fetch(API_BASE + model + ':generateContent', {
+    method: 'POST',
+    signal: ctl.signal,
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
+    body: JSON.stringify(payload),
+  });
   let res;
   try {
-    res = await fetch(API_BASE + model + ':generateContent', {
-      method: 'POST',
-      signal: ctl.signal,
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY },
-      body: JSON.stringify(payload),
-    });
+    res = await call();
+    // Free tier is sometimes briefly "overloaded" (500/503): try once more if there's time.
+    if ((res.status === 500 || res.status === 503) && Date.now() - started < 6000) {
+      await new Promise((r) => setTimeout(r, 700));
+      res = await call();
+    }
   } catch (err) {
     throw new Error(err && err.name === 'AbortError' ? 'gemini timeout (took over 14 s)' : 'gemini network ' + (err && err.message));
   } finally {
