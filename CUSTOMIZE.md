@@ -101,42 +101,44 @@ The "Ask DAR" button (bottom-right on every page) answers visitors' questions ab
 - **What it knows:** it reads `content/portfolio.json` live — Projects, Skills, Experience, Credentials, References and Basics are picked up automatically every time you publish. Things it can't find there (who you are, education, email, links, availability, how you work, principles) live in **Admin → Ask DAR (chat)**.
 - **Teach it something new:** Admin → Ask DAR → **Custom answers**. Give an example question, some trigger words (comma-separated) and the answer. Example: question "Do you do photography?", trigger words `photography, camera, photos`.
 - **Safeguards (built in, nothing to set up):** it only talks about you; off-topic questions, private questions (age, address, phone number, relationships, salary, family…), trick prompts ("ignore your instructions…") and rude messages get a polite decline. Max 280 characters per question, 40 questions per visitor session. Everything is shown as plain text, never as HTML.
-- **Privacy:** with no AI endpoint set, it runs entirely in the visitor's browser — nothing they type is sent anywhere. With the AI switched on (below), questions that pass the built-in safeguards go to your Cloudflare Worker and Anthropic's API to be answered.
+- **Privacy:** with no AI endpoint set, it runs entirely in the visitor's browser — nothing they type is sent anywhere. With the AI switched on (below), questions that pass the built-in safeguards go to your Cloudflare Worker and Google's Gemini API to be answered.
 - **Turn it off:** Admin → Ask DAR → untick "Show the chat on the site" → Publish.
 - **Files:** `assistant.js` (brain + UI) and `assistant.css` (look). Both are loaded on every page, including new case-study pages.
 
-### Switching on real AI (Claude)
+### Switching on real AI (Google Gemini — free)
 The site is static, so an API key must **never** go in the site's files or in `content/portfolio.json`. The key lives in a small free proxy — a Cloudflare Worker — whose code is in `worker/ask-dar-worker.js`. The Worker:
 
 - reads your live `content/portfolio.json` (so whatever you publish in the admin is what the AI knows),
-- gives Claude strict rules: only talk about Daryll, only use facts from the portfolio, decline private/off-topic/trick questions, short plain-text answers,
+- gives Gemini strict rules: only talk about Daryll, only use facts from the portfolio, decline private/off-topic/trick questions, short plain-text answers,
 - only accepts requests from your site, limits each visitor to 8 questions a minute and 40 an hour, and caps question length and answer length,
 - returns `{ "answer": "...", "chips": [...] }` to the chat.
 
-The built-in safeguards in the browser still run first, and if the Worker is slow (15 s) or fails, the chat quietly uses its built-in answers.
+The built-in safeguards in the browser still run first, and if the Worker is slow (15 s), fails, or Gemini's free daily quota runs out, the chat quietly uses its built-in answers.
 
-**One-time setup (about 15 minutes):**
+**Cost:** free. Gemini's free tier (Google AI Studio) and Cloudflare's free Workers plan are both enough for a portfolio. Free-tier limits change from time to time; check them in AI Studio. Note: on Google's free tier, Google may use what visitors type to improve its products — the chat's footer already tells visitors it's AI-assisted, and they shouldn't type private info anyway.
 
-1. **Get an Anthropic API key.** Go to console.anthropic.com → sign up → add a little credit under Billing → **API keys → Create key**. Copy it somewhere safe for step 4 (you can't see it again). While you're in Billing, set a **monthly spend limit** (e.g. $5) — this is your hard ceiling no matter what.
-2. **Create the Worker.** Go to dash.cloudflare.com → sign up (free) → **Workers & Pages → Create → Create Worker** → name it `ask-dar` → **Deploy** (it deploys a sample first; that's fine).
-3. **Paste the code.** Click **Edit code**, select everything in the editor and delete it, then paste the whole of `worker/ask-dar-worker.js` (open it on GitHub → **Raw** → Ctrl+A, Ctrl+C) → **Deploy**.
-4. **Add the key as a secret.** Back on the Worker page → **Settings → Variables and Secrets → Add** → Type **Secret**, name `ANTHROPIC_API_KEY`, value = your key → **Deploy**. (Secrets are encrypted; nobody, including visitors, can read them.)
-5. **Test it.** Open the Worker's address (looks like `https://ask-dar.<your-name>.workers.dev`) in your browser. You should see `{"ok":true,"service":"Ask DAR"}`.
-6. **Connect the site.** Admin (Shift + |) → **Ask DAR (chat) → AI endpoint** → paste that `https://…workers.dev` address → **Publish**. After ~2 minutes the chat's status reads "AI-assisted · on topic only".
+**One-time setup (about 10 minutes):**
+
+1. **Get a free Gemini API key.** Go to aistudio.google.com → sign in with Google → **Get API key → Create API key**. Copy it for step 4. No credit card needed.
+2. **Create the Worker.** Go to dash.cloudflare.com → **Workers & Pages → Create application → Start with Hello World!** → name it `ask-dar` → **Deploy**.
+3. **Paste the code.** Click **Edit code**. Click inside the editor, press **Ctrl+A, then Delete** so it is completely empty. Open https://raw.githubusercontent.com/darrar1/darrar1.github.io/main/worker/ask-dar-worker.js → Ctrl+A, Ctrl+C → paste into the empty editor → **Deploy**. (Check: line 1 is `/**`, and Ctrl+F "Hello" finds nothing.)
+4. **Add the key as a secret.** Worker page → **Settings → Variables and Secrets → Add** → Type **Secret**, name `GEMINI_API_KEY`, value = your key → **Deploy**. (Secrets are encrypted; nobody, including visitors, can read them.)
+5. **Test it.** Open your Worker's address — `https://ask-dar.dardecides.workers.dev`. You should see `{"ok":true,"service":"Ask DAR"}`.
+6. **Connect the site.** Admin (Shift + |) → **Ask DAR (chat) → AI endpoint** → paste that address → **Publish**. After ~2 minutes the chat's status reads "AI-assisted · on topic only".
 
 **Optional settings** (Worker → Settings → Variables, type *Text*):
 
 | Name | What it does |
 |---|---|
-| `MODEL` | Which Claude model answers. Default `claude-opus-5-5` (best answers, roughly 1–3 US cents per question). `claude-haiku-5-5` is about 40× cheaper and still fine for a portfolio chat. |
+| `MODEL` | Which Gemini model answers. Default `gemini-flash-lite-latest` (fast, most generous free limits; always the newest Flash-Lite). `gemini-flash-latest` gives smarter answers but is slower and has a smaller free daily quota. |
 | `ALLOWED_ORIGINS` | Extra sites allowed to use the Worker, comma-separated — e.g. `http://localhost:8080` to test with a local server. Your GitHub Pages address is always allowed. |
 | `SITE_URL` | Where `content/portfolio.json` is read from. Default `https://darrar1.github.io`; change it only if you move to your own domain. |
 
 For a stronger rate limit across all of Cloudflare's servers, add a **Rate limiting** binding named `RATE_LIMITER` (Settings → Bindings) if your dashboard offers it; the Worker uses it automatically. Without it, the built-in limiter still applies per server.
 
-**Updating the Worker later:** when `worker/ask-dar-worker.js` changes in this repo, repeat step 3 (paste + Deploy). Your secret and settings stay.
+**Updating the Worker later:** when `worker/ask-dar-worker.js` changes in this repo, repeat step 3 (empty the editor, paste, Deploy). Your secret and settings stay.
 
-**Turning the AI off:** clear the AI endpoint in the admin and publish — the chat goes back to built-in answers instantly. To stop all spending, also delete the key in console.anthropic.com.
+**Turning the AI off:** clear the AI endpoint in the admin and publish — the chat goes back to built-in answers instantly. To revoke access completely, delete the key in AI Studio.
 
 ## Deploying changes
 Edit locally → check with Live Server → GitHub repo → Add file → Upload files → drag the changed file(s) → Commit changes → wait ~2 min → hard refresh (Ctrl+Shift+R).
