@@ -26,6 +26,7 @@ are harmless — tell him so if he asks again.
 | `about.html` | About page. ID badge hero, intro, education, skill depth, experience. |
 | `work-portal.html` | Case-study TEMPLATE (duplicate per project). |
 | `CUSTOMIZE.md` | His self-service manual. **Update it whenever you change structure.** |
+| `assistant.js` / `assistant.css` | **Ask DAR** chat assistant (Dec 2026), loaded with `defer` on every page. Built-in rule-based brain over `content/portfolio.json` (+ `assistant` block, edited in Admin → Ask DAR). Guards: topic/privacy/injection/abuse filters, 280-char + 40-turn limits, text-only rendering (no innerHTML). REF buttons scroll + draw an annotation frame (`.qa-spot`). Optional `assistant.endpoint` = future AI proxy (CUSTOMIZE.md §11). Uses `div`s only — page CSS styles bare `section`/`header`. |
 | `resume.pdf`, `images/*` | User-supplied. Expected names: `portrait.jpg`, `cert-featured.jpg`; everything else is uploaded through the admin. |
 
 Everything is **hand-coded vanilla HTML/CSS/JS, single file per page, zero

@@ -394,5 +394,38 @@
         "Assisted with administrative operations, documentation, and day-to-day office activities."
       ]
     }
-  ]
+  ],
+  "assistant": {
+    "enabled": true,
+    "name": "DAR",
+    "greeting": "Hi! I'm DAR, the assistant built into Daryll's portfolio. Ask me about his work, skills, experience, or how to reach him.",
+    "about": "Daryll Celestial is a BS Information Technology student from the Philippines who builds web and mobile applications, from idea to working system — front end to back end. He leads a small capstone team and likes knowing why things work, not just that they do. Graphic design and photography are his second craft.",
+    "education": "He's taking a BS in Information Technology at Manuel S. Enverga University Foundation (MSEUF), 2023 — 2027, focused on web and mobile application development. Academic Scholar · University Scholar · Dean's Lister.",
+    "location": "Philippines",
+    "email": "celestial.dcb@gmail.com",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/darrar1"
+      },
+      {
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/in/darcelestial/"
+      },
+      {
+        "label": "Instagram",
+        "url": "https://www.instagram.com/darrarpr_/"
+      }
+    ],
+    "availability": "Daryll is open to work — freelance projects and opportunities are welcome.",
+    "process": [
+      "Chat — A quick call or messages: what you need, when, and what it costs. No jargon.",
+      "Plan — A simple scope: what gets built, the timeline, and one fixed price.",
+      "Build — Progress links as he goes, so you can see it live and request changes early.",
+      "Handover — Deployed, documented, and yours. He stays reachable after launch."
+    ],
+    "principles": "Code you can read. Design you can feel. Deadlines you can trust. And AI-assisted, human-accountable: he builds with AI tools the way a carpenter uses power tools — every line is reviewed, understood, and his to maintain.",
+    "faq": [],
+    "endpoint": ""
+  }
 }
