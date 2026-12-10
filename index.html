@@ -653,17 +653,12 @@ body.locked{ overflow:hidden; }
   38%{ transform:translateX(-10%); opacity:.55; }
   100%{ transform:translateX(185%); opacity:0; } }
 #orb{ position:absolute; inset:0; width:100%; height:100%; display:block; }
-.lobby-tag{ position:absolute; z-index:2; font-family:var(--ui); font-weight:500; font-size:.69rem;
-  letter-spacing:.11em; text-transform:uppercase; color:var(--mist); }
-.lobby-tag.tl{ top:26px; left:30px; }
-.lobby-tag.br{ bottom:24px; right:30px; }
 .lobby-load{ position:relative; z-index:1; width:min(300px,56vw); height:2px; background:var(--line-strong);
   border-radius:99px; overflow:hidden; margin-top:-3vh; }
 .lobby-load span{ display:block; height:100%; width:0; background:var(--azure-bright); }
 .lobby-load span.run{ animation:lobbyfill 4.2s cubic-bezier(.3,.6,.4,1) forwards; }
 @keyframes lobbyfill{ to{ width:100%; } }
 .orb-wrap{ touch-action:none; }
-@media (max-width:640px){ .lobby-tag.br{ display:none; } }
 @media (prefers-reduced-motion:reduce){ #lobby{ transition:none; }
   #ktype{ display:none; } .orb-wrap{ opacity:1; transform:none; animation:none; } }
 
@@ -784,8 +779,6 @@ body.night{ color-scheme:dark; }
 
 <!-- ============ LOBBY GATE ============ -->
 <div id="lobby" aria-hidden="true">
-  <span class="lobby-tag tl" aria-hidden="true">Daryll Celestial — Portfolio</span>
-  <span class="lobby-tag br" aria-hidden="true">Rev 3.0 — 2026</span>
   <div id="ktype" aria-hidden="true">
     <div class="kt-line">DAR DAR DAR DAR DAR DAR DAR DAR</div>
     <div class="kt-line">DAR DAR DAR DAR DAR DAR DAR DAR</div>
