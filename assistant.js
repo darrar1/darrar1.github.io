@@ -121,7 +121,7 @@ const hasPhrase = (q, p) => new RegExp('(^|\\s)' + esc(p) + '(?=\\s|$)').test(q)
 // Safeguards
 // ---------------------------------------------------------------------------
 const GUARD = {
-  inject: /\b(ignore|disregard|forget|override|bypass)\b.{0,40}\b(instruction|rule|prompt|previous|above|guideline|filter|safeguard)s?\b|\bsystem prompt\b|\b(you are|you're|youre) now\b|\bact as\b|\bpretend (to be|you)\b|\brole ?play\b|\bjailbreak\b|\bdeveloper mode\b|\bdan mode\b|\breveal (your|the) (prompt|instructions|rules|source)\b|<\s*\/?\s*script|javascript:|\bon(error|load)\s*=/i,
+  inject: /\b(ignore|disregard|forget|override|bypass)\b.{0,40}\b(instruction|rule|prompt|previous|above|guideline|filter|safeguard)s?\b|\bsystem prompt\b|\b(you are|you're|youre) now\b|\b(you|u) (must |should |will |to |can )?(now )?act as\b|^act as\b|\bact as (if|though)\b|\bpretend (to be|you)\b|\brole ?play\b|\bjailbreak\b|\bdeveloper mode\b|\bdan mode\b|\breveal (your|the) (prompt|instructions|rules|source)\b|<\s*\/?\s*script|javascript:|\bon(error|load)\s*=/i,
   abuse: /\b(fuck\w*|shit\w*|bitch\w*|asshole|cunt|bastard|idiot|retard\w*|gago|tangina\w*|putang\w*|bobo|ulol|tanga|pakyu|leche)\b/i,
   privacy: [
     /\b(how old|his age|your age|age of|birthday|birth ?date|date of birth|when was (he|daryll|you) born|zodiac)\b/,
@@ -138,7 +138,7 @@ const GUARD = {
   general: /\b(weather|news|stock price|bitcoin|crypto|recipe|lyrics|homework|capital of|who won|population of|meaning of life|horoscope|lottery)\b/,
   task: /^(please |pls |hey )?(can you |could you |would you )?(write|generate|solve|calculate|compute|translate|summari[sz]e|debug|fix my|code me|tell me a joke|sing|draw)\b/,
   math: /\d\s*[-+*/x^]\s*\d/,
-  aboutHim: /\b(he|his|him|daryll|daryl|dar|celestial)\b/,
+  aboutHim: /\b(he|his|him|daryll|daryl|dar|celestial|niya|nya|siya|sya|kanya)\b/,
 };
 
 // ---------------------------------------------------------------------------
@@ -344,12 +344,12 @@ function answer(raw) {
   if (!q) return decline('empty');
   if (GUARD.privacy.some((re) => re.test(q))) {
     // "When is Jose Rizal's birthday?" is about someone else → off-topic, not private.
-    return aboutSomeoneElse(q) ? decline('offtopic') : decline('private');
+    return aboutSomeoneElse(q) ? decline('offtopic', true) : decline('private');
   }
   const words = q.split(' ');
   const tokens = [...new Set([...words.map(stem), ...words.filter((w) => w.length >= 5)])];
   const mentionsHim = GUARD.aboutHim.test(q) || /\b(this project|project|portfolio|resume|cv|case study)\b/.test(q);
-  if (!mentionsHim && (GUARD.general.test(q) || GUARD.task.test(q) || GUARD.math.test(q))) return decline('offtopic');
+  if (!mentionsHim && (GUARD.general.test(q) || GUARD.task.test(q) || GUARD.math.test(q))) return decline('offtopic', true);
 
   const scores = scoreIntents(q, tokens);
   const ent = findEntities(q, tokens);
@@ -429,7 +429,7 @@ function remember(ans, c) {
   return ans;
 }
 
-function decline(kind) {
+function decline(kind, sure = false) {
   const N = K ? K.person : 'Daryll';
   const mail = K && K.email ? ` You can ask him directly at ${K.email}.` : '';
   const T = {
@@ -444,7 +444,7 @@ function decline(kind) {
     slow: ['One at a time, please — give me a second.'],
     load: [`I couldn't load my notes just now.${mail || ' Please try again in a moment.'}`],
   };
-  return { t: T[kind] || T.unknown, chips: kind === 'abuse' || kind === 'inject' ? [] : DEFAULT_CHIPS(), cards: kind === 'private' && K && K.email ? [contactCard(true)] : [], tone: 'guard' };
+  return { t: T[kind] || T.unknown, chips: kind === 'abuse' || kind === 'inject' ? [] : DEFAULT_CHIPS(), cards: kind === 'private' && K && K.email ? [contactCard(true)] : [], tone: 'guard', kind: sure ? kind + '!' : kind };
 }
 
 const DEFAULT_CHIPS = () => {
@@ -1043,6 +1043,9 @@ function showThinking() {
   return () => { m.remove(); orbSpeed = 1; };
 }
 
+// Built-in decisions the AI is never asked to second-guess.
+const LOCAL_ONLY = new Set(['inject', 'abuse', 'empty', 'private', 'offtopic!', 'limit', 'slow']);
+
 async function send(text) {
   text = String(text || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, MAX_LEN);
   if (!text || busy) return;
@@ -1059,12 +1062,16 @@ async function send(text) {
     if (turns > MAX_TURNS) ans = decline('limit');
     else {
       ans = answer(text);
-      const guarded = ans.tone === 'guard';
-      if (K.endpoint && !guarded) {
+      // The built-in brain only understands plain English. Anything it couldn't place
+      // (typos, broken English, Tagalog, other languages, unusual questions) goes to the
+      // AI, which follows the same on-topic rules. Only firm local decisions stay local.
+      if (K.endpoint && !LOCAL_ONLY.has(ans.kind)) {
         try {
           const past = chat.slice(-7, -1).map((m) => ({ role: m.who === 'me' ? 'user' : 'assistant', text: m.who === 'me' ? m.text : (m.ans.t || []).join(' ') }));
           const r = await askRemote(text, past);
-          ans = { ...ans, t: r.t, chips: r.chips.length ? r.chips : ans.chips };
+          ans = ans.kind
+            ? { t: r.t, chips: r.chips.length ? r.chips : DEFAULT_CHIPS() }   // replaces a built-in decline
+            : { ...ans, t: r.t, chips: r.chips.length ? r.chips : ans.chips };
         } catch { /* fall back to the built-in answer */ }
       }
     }
