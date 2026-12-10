@@ -113,7 +113,7 @@ The site is static, so an API key must **never** go in the site's files or in `c
 - only accepts requests from your site, limits each visitor to 8 questions a minute and 40 an hour, and caps question length and answer length,
 - returns `{ "answer": "...", "chips": [...] }` to the chat.
 
-The built-in safeguards in the browser still run first, and if the Worker is slow (15 s), fails, or Gemini's free daily quota runs out, the chat quietly uses its built-in answers.
+With the AI on, it understands typos, broken English, Tagalog/Taglish and other languages, and replies in the visitor's language. The built-in safeguards in the browser still run first (injection attempts, insults, private questions about you and clearly off-topic questions are declined instantly without using the AI), and if the Worker is slow (15 s), fails, or Gemini's free daily quota runs out, the chat quietly uses its built-in answers.
 
 **Cost:** free. Gemini's free tier (Google AI Studio) and Cloudflare's free Workers plan are both enough for a portfolio. Free-tier limits change from time to time; check them in AI Studio. Note: on Google's free tier, Google may use what visitors type to improve its products — the chat's footer already tells visitors it's AI-assisted, and they shouldn't type private info anyway.
 
