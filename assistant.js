@@ -367,6 +367,7 @@ function answer(raw) {
 
   if (top.s < 2) {
     if (ent.skills.length) return skillCheck(ent.skills, []);
+    if (!mentionsHim && looksGarbled(words)) return decline('garbled');
     return mentionsHim ? decline('unknown') : decline('offtopic');
   }
 
@@ -383,6 +384,18 @@ function answer(raw) {
     }, { intent: second.id });
   }
   return one;
+}
+
+// Keyboard mashes like "dksajhdkja" or "asdf qwer": every word looks unreadable.
+function looksGarbled(words) {
+  const ws = words.filter((w) => /[a-z]/.test(w));
+  if (!ws.length) return true;
+  return ws.every((w) => w.length >= 3 && (
+    !/[aeiouy]/.test(w)                          // no vowels at all
+    || /[^aeiouy\d]{5,}/.test(w)                  // 5+ consonants in a row
+    || /(.)\1{3,}/.test(w)                         // aaaa
+    || /(asdf|qwer|zxcv|hjkl|jkl;|uiop|sdfg|fghj)/.test(w)
+  ));
 }
 
 function run(id, q) {
@@ -403,6 +416,7 @@ function decline(kind) {
     inject: [`I can't do that. I only answer questions about ${N} — his work, skills, experience and how to reach him.`],
     abuse: [`Let's keep it friendly. I'm happy to answer questions about ${N}'s work.`],
     private: [`That's personal, so I'll leave it to ${N} himself.${mail} I can tell you about his work, skills, experience or education.`],
+    garbled: [`Hmm, I couldn't make that one out — maybe a typo? Ask me anything about ${N}, or tap one of these:`],
     offtopic: [`I only answer questions about ${N} — his work, skills, experience, and how to reach him. Try one of these:`],
     unknown: [`I don't have that in my notes.${mail || ` Try asking about his projects, skills or experience.`}`],
     empty: [`Ask me anything about ${N} — his projects, skills, experience or how to reach him.`],
