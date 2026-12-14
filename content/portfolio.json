@@ -449,42 +449,35 @@
         "title": "Landscapes",
         "kicker": "The forte",
         "style": "cinema",
-        "cover": "images/photo-sample-mountains.jpg",
+        "cover": "",
         "blurb": "Where I go when I want to be quiet.",
         "photos": [
           {
-            "image": "images/photo-sample-mountains.jpg",
-            "title": "First light",
-            "caption": "Ridges at dawn",
-            "alt": "Mountain ridges fading into a dawn sky",
+            "image": "images/first-light-a12d8a.jpg",
+            "title": "Baguio City",
+            "caption": "",
+            "alt": "",
             "tag": ""
           },
           {
-            "image": "images/photo-sample-sea-dusk.jpg",
-            "title": "Low tide",
+            "image": "images/low-tide-628a99.jpg",
+            "title": "Mines View",
             "caption": "Last light on the water",
-            "alt": "Sun setting over a calm sea",
+            "alt": "",
             "tag": ""
           },
           {
-            "image": "images/photo-sample-lake.jpg",
-            "title": "Mirror",
-            "caption": "Still water, no wind",
-            "alt": "Mountains reflected in a still lake",
+            "image": "images/mirror-380e5e.jpg",
+            "title": "Britania Island",
+            "caption": "",
+            "alt": "",
             "tag": ""
           },
           {
-            "image": "images/photo-sample-dunes.jpg",
-            "title": "Ridgeline",
-            "caption": "Hard light, soft sand",
-            "alt": "Sand dunes in raking light",
-            "tag": ""
-          },
-          {
-            "image": "images/photo-sample-stars.jpg",
-            "title": "After dark",
-            "caption": "The sky, before the moon",
-            "alt": "Stars above a mountain ridge",
+            "image": "images/after-dark-dc953d.jpg",
+            "title": "Luzon Datum",
+            "caption": "",
+            "alt": "",
             "tag": ""
           }
         ]
