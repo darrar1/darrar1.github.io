@@ -583,6 +583,94 @@
             "tag": ""
           }
         ]
+      },
+      {
+        "title": "Street",
+        "kicker": "Candid · City life",
+        "blurb": "Strangers, crossings, rain — the city when nobody is posing.",
+        "style": "street",
+        "cover": "",
+        "photos": [
+          {
+            "image": "images/photo-sample-street-crossing.jpg",
+            "title": "Crossing",
+            "caption": "Noon, long shadows",
+            "alt": "People crossing a zebra crossing, seen from above",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-street-rain.jpg",
+            "title": "After rain",
+            "caption": "Neon on wet asphalt",
+            "alt": "A figure with an umbrella under neon signs reflected in the rain",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-street-alley.jpg",
+            "title": "Alley light",
+            "caption": "One beam, one passer-by",
+            "alt": "A person walking through a beam of light in a dark alley",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-street-stairs.jpg",
+            "title": "Steps",
+            "caption": "Geometry and a stranger",
+            "alt": "A small figure on a long white staircase",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-street-bicycle.jpg",
+            "title": "Parked",
+            "caption": "Afternoon, out of focus",
+            "alt": "A bicycle leaning against a wall",
+            "tag": ""
+          }
+        ]
+      },
+      {
+        "title": "Still Life",
+        "kicker": "Objects · Light · Stillness",
+        "blurb": "Ordinary things, given time and a single light.",
+        "style": "gallery",
+        "cover": "",
+        "photos": [
+          {
+            "image": "images/photo-sample-still-fruit.jpg",
+            "title": "Four fruits",
+            "caption": "Window light, dark wall",
+            "alt": "Apples and oranges on a wooden table",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-still-vase.jpg",
+            "title": "Bouquet",
+            "caption": "Wildflowers in a white vase",
+            "alt": "A white vase of small flowers against a dark wall",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-still-coffee.jpg",
+            "title": "Morning",
+            "caption": "Coffee, steam, 7 a.m.",
+            "alt": "A steaming cup of coffee on a saucer",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-still-bottles.jpg",
+            "title": "Glass",
+            "caption": "Four bottles, one shelf",
+            "alt": "Four coloured glass bottles in a row",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-still-books.jpg",
+            "title": "Candlelight",
+            "caption": "Books and a candle",
+            "alt": "A stack of books beside a lit candle",
+            "tag": ""
+          }
+        ]
       }
     ],
     "aboutImage": "",

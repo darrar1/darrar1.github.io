@@ -273,7 +273,7 @@ const SECTIONS = [
           t('title', 'Name', 18, { req: true, hint: 'e.g. Portraits' }),
           t('kicker', 'Small line', 40, { hint: 'e.g. Birthdays · Weddings · Events' }),
           ta('blurb', 'One sentence', 160),
-          { k: 'style', label: 'Page style', type: 'select', options: [['stack', 'Print stack — flip through prints (portraits)'], ['sheet', 'Contact sheet — filters + magnifier (events)'], ['cinema', 'Full-screen slideshow — develops into colour (landscapes)']] },
+          { k: 'style', label: 'Page style', type: 'select', options: [['stack', 'Print stack — flip through prints (portraits)'], ['sheet', 'Contact sheet — filters + magnifier (events)'], ['cinema', 'Full-screen slideshow — develops into colour (landscapes)'], ['street', 'Street wall — columns of photos drifting past (street)'], ['gallery', 'Gallery wall — one framed print under a spotlight (still life)']] },
           img('cover', 'Directory picture (optional)', 2000, { nameFrom: 'title', hint: 'Shown big in the directory. Empty = the first photo.' }),
           { k: 'photos', label: 'Photos', type: 'list', itemName: 'photo', max: 24, itemLabel: (p) => p.title || p.tag || 'Untitled photo',
             hint: 'Use ↑ ↓ to set the order.',
@@ -597,7 +597,7 @@ function previewHTML(path) {
   const fixPhotos = `<style>html,body{overflow:auto!important;height:auto!important}.deck{position:static!important;display:block!important;overflow:visible!important}
 .spread{height:100vh!important}.rv,.mask>span,.mast .ch{opacity:1!important;transform:none!important}.curtain,.ctrl,.cur{display:none!important}
 .rule{transform:none!important}.top{position:absolute!important}.sample{position:absolute!important}
-.stack{opacity:1!important}.film.rv{transform:translateY(-50%)!important}.lens{--o:.44!important}.slide.on .col{opacity:1}</style>`;
+.stack{opacity:1!important}.film.rv{transform:translateY(-50%)!important}.lens{--o:.44!important}.slide.on .col{opacity:1}.sw-run{animation:none!important}.gal-light{opacity:1!important}</style>`;
   return html.replace(/<head>/i, '<head>' + fix + (path === 'photos.html' ? fixPhotos : ''));
 }
 function openPreview() {

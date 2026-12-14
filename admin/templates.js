@@ -299,7 +299,9 @@ R.caseMain = (c, p, i) => {
 // Photographs (photos.html) — the darrarfs magazine. Content: c.photos (Admin → Photographs).
 // Pages: cover · foreword · collections directory · one page per collection · behind the lens · contact.
 // Each collection picks a style: "stack" (print stack — portraits), "sheet" (contact sheet with
-// filters + loupe — events), "cinema" (full-screen slideshow that develops into colour — landscapes).
+// filters + loupe — events), "cinema" (full-screen slideshow that develops into colour — landscapes),
+// "street" (tilted wall of photo columns drifting up and down — street photography),
+// "gallery" (one framed print at a time on a lit gallery wall, with a museum label — still life).
 // ===========================================================================
 export const PHOTO_DEFAULTS = {
   masthead: 'darrarfs', issue: 'No. 01', place: 'Philippines',
@@ -309,7 +311,7 @@ export const PHOTO_DEFAULTS = {
   aboutImage: '', aboutName: ['Daryll', '*Celestial*'], aboutText: '', tags: [],
   closing: ["Let's make", 'something', '*that stays.*'], email: '',
 };
-export const ALBUM_STYLES = ['stack', 'sheet', 'cinema'];
+export const ALBUM_STYLES = ['stack', 'sheet', 'cinema', 'street', 'gallery'];
 export const photosOf = (c) => ({ ...PHOTO_DEFAULTS, ...(c.photos || {}) });
 // *word* → <em>word</em> (olive italic). Escaped first, so nothing else gets through.
 const emph = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
@@ -386,6 +388,63 @@ ALBUM.cinema = (a, i, ph, id) => [
   '    <div class="cine-foot rv" style="--d:700">',
   `      <p class="cine-cap"><span class="cine-n label">01</span><span class="cine-t">${esc(ph[0]?.title || '')}</span><span class="cine-c label">${esc(ph[0]?.caption || '')}</span></p>`,
   `      <div class="bars">${ph.map((p, k) => `<button type="button" aria-label="Photo ${k + 1}${p.title ? ': ' + attr(p.title) : ''}"><i></i></button>`).join('')}</div>`,
+  '    </div>',
+  '  </div>',
+  '</section>'];
+
+// Street: 3 columns that drift in opposite directions, forever. Each column is written twice so
+// the loop is seamless; the viewer de-duplicates by data-k. Few photos → every column shows them all, offset.
+ALBUM.street = (a, i, ph, id) => {
+  const cols = [0, 1, 2].map((c) => {
+    const list = ph.length < 9
+      ? ph.map((_, k) => (k + c * Math.ceil(ph.length / 3)) % ph.length)
+      : ph.map((_, k) => k).filter((k) => k % 3 === c);
+    while (list.length < 4) list.push(...list);
+    return list;
+  });
+  const tile = (k, n, dup) => {
+    const p = ph[k];
+    return `<figure class="sw-ph ph${n % 3 === 1 ? ' wide' : ''}" data-lb="${src(p.image)}" data-cap="${attr(capOf(p))}" data-k="${k}"${dup ? ' aria-hidden="true"' : ''}>${pics(src(p.image), dup ? '' : p.alt || p.title || '')}</figure>`;
+  };
+  return [
+    `<section class="spread dark s-street" id="${id}" data-title="${attr(a.title)}" data-thumb="${albumCover(a)}" aria-label="${attr(a.title)}">`,
+    '  <div class="stage">',
+    '    <div class="sw-wall">',
+    ...cols.map((list, c) => `      <div class="sw-col" style="--n:${list.length}"><div class="sw-run">${[...list.map((k, n) => tile(k, n, false)), ...list.map((k, n) => tile(k, n, true))].join('')}</div></div>`),
+    '    </div>',
+    '    <div class="sw-shade"></div>',
+    '    <div class="sw-side">',
+    `      <p class="label acc rv">Collection ${pad(i + 1)}${a.kicker ? ` · ${esc(a.kicker)}` : ''}</p>`,
+    `      <h2 class="al-title">${masks([a.title || ''], 200)}</h2>`,
+    a.blurb ? `      <p class="blurb rv" style="--d:500">${esc(a.blurb)}</p>` : null,
+    `      <p class="sw-cap rv" style="--d:700" aria-live="polite"><span class="label acc">${pad(ph.length)} frames</span><span class="sw-t"></span></p>`,
+    '      <p class="sw-hint label rv" style="--d:850">Hover to stop the street</p>',
+    '    </div>',
+    '  </div>',
+    '</section>'];
+};
+// Gallery: a lit wall, one framed print at a time, a museum label beside it.
+ALBUM.gallery = (a, i, ph, id) => [
+  `<section class="spread light s-gal" id="${id}" data-title="${attr(a.title)}" data-thumb="${albumCover(a)}" aria-label="${attr(a.title)}">`,
+  '  <div class="stage">',
+  '    <div class="gal-light" aria-hidden="true"></div>',
+  '    <div class="gal-side">',
+  `      <p class="label acc rv">Collection ${pad(i + 1)}${a.kicker ? ` · ${esc(a.kicker)}` : ''}</p>`,
+  `      <h2 class="al-title">${masks([a.title || ''], 200)}</h2>`,
+  a.blurb ? `      <p class="blurb rv" style="--d:500">${esc(a.blurb)}</p>` : null,
+  '      <div class="st-btns rv" style="--d:800">',
+  '        <button type="button" class="gal-prev" aria-label="Previous piece">←</button>',
+  '        <button type="button" class="gal-next" aria-label="Next piece">→</button>',
+  '      </div>',
+  '    </div>',
+  '    <div class="gal-wall">',
+  ...ph.map((p, k) => `      <figure class="piece${k ? '' : ' on'}" data-lb="${src(p.image)}" data-cap="${attr(capOf(p))}" data-t="${attr(p.title || 'Untitled')}" data-c="${attr(p.caption || '')}"><div class="frame"><div class="mat">${pics(src(p.image), p.alt || p.title || '', 'art')}</div></div></figure>`),
+  '    </div>',
+  '    <div class="plaque rv" style="--d:900" aria-live="polite">',
+  `      <p class="label"><b class="gal-i">${pad(1)}</b> / ${pad(ph.length)}</p>`,
+  `      <p class="pl-t">${esc(ph[0]?.title || 'Untitled')}</p>`,
+  `      <p class="pl-c">${esc(ph[0]?.caption || '')}</p>`,
+  '      <p class="pl-m label">Photograph · darrarfs</p>',
   '    </div>',
   '  </div>',
   '</section>'];
