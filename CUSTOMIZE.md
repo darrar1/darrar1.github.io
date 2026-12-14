@@ -177,6 +177,8 @@ them equal.
   - *Print stack* — prints you flip through (made for portraits)
   - *Contact sheet* — film frames with filter buttons and a magnifier (made for events). Each photo's **Group** (e.g. Weddings, Birthdays, Event coverage) makes the filter buttons.
   - *Full-screen slideshow* — plays by itself, each photo slowly turns from black & white to colour (made for landscapes)
+  - *Street wall* — tilted columns of photos drifting up and down past each other; hovering stops them (made for street photography)
+  - *Gallery wall* — one framed print at a time under a picture light, with a museum label; ← → changes the piece (made for still life)
 - Inside a collection, **+ Add photo** → choose the file, optional title and caption. **↑ Up / ↓ Down** sets the order (also the order of collections in the directory).
 - Upload photos in colour: the site shows them in black & white and brings the colour back on hover / in the viewer.
 - **Cover photo** — one of your best shots (not a photo of you). **Cover title** is the giant word (darrarfs).

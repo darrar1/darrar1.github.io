@@ -182,7 +182,7 @@ html.fine .cover-hint{display:block}
 .chip{border:1px solid rgba(239,238,232,.24);padding:9px 14px;border-radius:99px;font-size:12px;letter-spacing:.03em;transition:background .35s,color .35s,border-color .35s}
 .chip:hover{border-color:var(--olive-l)}
 .chip[aria-pressed=true]{background:var(--olive-l);border-color:var(--olive-l);color:var(--ink)}
-.loupe-hint{margin-top:22px;opacity:.38;display:none}
+.loupe-hint{margin-top:22px;color:rgba(239,238,232,.4);display:none}
 html.fine .loupe-hint{display:block}
 .film{position:absolute;right:var(--side);top:50%;transform:translateY(-50%);width:min(56vw,1000px);display:grid;grid-template-columns:repeat(var(--cols,3),1fr);
   gap:26px clamp(6px,1.1vw,14px);padding:clamp(20px,2.8vw,34px) clamp(10px,1.4vw,16px) clamp(30px,3.6vw,44px);background:#060606}
@@ -231,6 +231,57 @@ html.fine .loupe-hint{display:block}
 .bars .on i::after{animation:fill 7s linear forwards}
 .s-cine.hold .bars .on i::after,.s-cine:not(.is-in) .bars .on i::after{animation-play-state:paused}
 @keyframes fill{to{transform:none}}
+
+/* ----- collection style: street wall — columns drifting in opposite directions (street) ----- */
+.spread.s-street{background:#0a0a09}
+.sw-wall{--g:clamp(10px,1.2vw,18px);position:absolute;top:-34%;bottom:-34%;right:-4vw;width:60vw;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--g);
+  transform:translate3d(calc(var(--p) * -10%),0,0) rotate(-8deg);will-change:transform}
+.sw-run{display:grid;gap:var(--g);animation:sw calc(var(--n) * 6.5s) linear infinite;animation-play-state:paused;will-change:transform}
+.sw-col:nth-child(2) .sw-run{animation-direction:reverse;animation-duration:calc(var(--n) * 5s)}
+.sw-col:nth-child(3) .sw-run{animation-delay:calc(var(--n) * -2.5s)}
+.is-in .sw-run{animation-play-state:running}
+.is-in .sw-col:hover .sw-run{animation-play-state:paused}
+@keyframes sw{to{transform:translate3d(0,calc(-50% - var(--g) / 2),0)}}
+.sw-ph{aspect-ratio:4/5;transition:opacity .6s var(--ease)}
+.sw-ph.wide{aspect-ratio:3/2}
+@media (hover:hover){.sw-wall:hover .sw-ph{opacity:.4}.sw-wall .sw-ph:hover{opacity:1}.sw-ph:hover .col{opacity:1}}
+.sw-shade{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,#0a0a09 0 26%,rgba(10,10,9,.88) 38%,rgba(10,10,9,0) 62%),linear-gradient(180deg,#0a0a09,rgba(10,10,9,0) 16%,rgba(10,10,9,0) 84%,#0a0a09)}
+.sw-side{position:absolute;left:var(--side);top:50%;transform:translateY(-50%);width:min(32vw,440px);z-index:3;pointer-events:none}
+.sw-cap{display:grid;gap:8px;margin-top:30px}
+.sw-t{font:italic 400 1.45rem/1.3 var(--serif);min-height:1.3em;transition:opacity .3s}
+.sw-hint{margin-top:18px;color:rgba(239,238,232,.4);display:none}
+html.fine .sw-hint{display:block}
+
+/* ----- collection style: gallery wall — one framed print under a picture light (still life) ----- */
+.spread.s-gal{background:#c9c6bb;--lx:.5}
+.gal-light{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 1.8s ease .35s;
+  background:radial-gradient(ellipse 30% 62% at calc(57% + (var(--lx) - .5) * 10%) 40%,rgba(255,254,247,.96),rgba(255,254,247,.55) 45%,rgba(255,254,247,0) 75%),
+    linear-gradient(90deg,rgba(255,254,247,.35),rgba(255,254,247,0) 40%)}
+.s-gal.is-in .gal-light{opacity:1}
+.s-gal.is-in.dim .gal-light{opacity:.15;transition:opacity .45s ease}
+.gal-side{position:absolute;left:var(--side);top:50%;transform:translateY(-50%);width:min(30vw,420px);z-index:3}
+.gal-wall{position:absolute;left:38vw;right:calc(var(--side) + 230px);top:calc(var(--bar) + 4vh);bottom:calc(var(--bar) + 4vh);touch-action:pan-y;z-index:2}
+.piece{position:absolute;inset:0;margin:0;display:grid;place-items:center;opacity:0;transform:scale(.97);pointer-events:none;
+  transition:opacity .5s var(--ease),transform 1.2s var(--ease)}
+.piece.on{opacity:1;transform:none;pointer-events:auto}
+.frame{position:relative;padding:clamp(9px,1vw,15px);background:#141412;
+  box-shadow:calc((.5 - var(--lx)) * 60px) 34px 50px -14px rgba(0,0,0,.5),calc((.5 - var(--lx)) * 16px) 8px 12px -4px rgba(0,0,0,.32);transition:box-shadow .4s}
+.frame::before{content:"";position:absolute;left:30%;right:30%;top:-34px;height:7px;border-radius:4px;background:linear-gradient(#3a3832,#141412);box-shadow:0 1px 0 rgba(255,255,255,.2)}
+.frame::after{content:"";position:absolute;left:-12%;right:-12%;top:-30px;height:55%;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 50% 100% at 50% 0,rgba(255,248,226,.5),rgba(255,248,226,0) 72%)}
+.mat{--mp:clamp(20px,3.2vw,50px);position:relative;padding:var(--mp);background:#f8f7f2;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05),inset 3px 4px 8px rgba(0,0,0,.14)}
+.mat .art{display:block;width:auto;height:auto;max-width:min(30vw,520px);max-height:calc(var(--vh) - var(--bar) * 2 - 8vh - 2 * var(--mp) - 40px)}
+.mat .art.col{position:absolute;left:var(--mp);top:var(--mp);width:calc(100% - 2 * var(--mp));height:calc(100% - 2 * var(--mp));max-width:none;max-height:none}
+@media (hover:hover){.piece.on:hover .col{opacity:1}}
+.plaque{position:absolute;right:var(--side);bottom:calc(var(--bar) + 8vh);width:200px;padding:16px 18px 14px;background:#f8f7f2;z-index:3;
+  box-shadow:calc((.5 - var(--lx)) * 20px) 12px 24px -14px rgba(0,0,0,.45)}
+.plaque b{font-weight:500;color:var(--acc)}
+.plaque p{transition:opacity .4s}
+.pl-t{font:italic 400 1.55rem/1.1 var(--serif);margin:10px 0 6px}
+.pl-c{font:300 13px/1.5 var(--sans);opacity:.7;min-height:1.5em}
+.pl-m{margin-top:14px;opacity:.4;font-size:9px;letter-spacing:.2em;white-space:nowrap}
+.s-gal.dim .plaque p:not(.pl-m){opacity:0}
 
 /* ----- behind the lens: an aperture that opens ----- */
 .lens{--L:min(40vw,66vh);position:absolute;left:calc(var(--side) + 3vw);top:calc(50% - var(--L) / 2);width:var(--L);height:var(--L);--o:.06}
@@ -376,12 +427,31 @@ body[data-tone=olive] .prog i{background:var(--paper)}
   .s-end h2{font-size:16vw}
   .colo{flex-direction:column;gap:6px}
   .lb .lb-arrow{top:auto;bottom:64px}
+  .sw-wall{left:-14vw;right:-14vw;width:auto;top:-12%;bottom:-12%;transform:rotate(-8deg)}
+  .sw-shade{background:linear-gradient(180deg,rgba(10,10,9,.97) 0 calc(var(--bar) + 150px),rgba(10,10,9,0) calc(var(--bar) + 300px),rgba(10,10,9,0) 88%,#0a0a09)}
+  .sw-side{top:calc(var(--bar) + 10px);transform:none;width:auto;right:20px}
+  .s-street .blurb,.s-gal .blurb{display:none}
+  .sw-cap{margin-top:6px}
+  .gal-side{top:calc(var(--bar) + 10px);transform:none;width:auto;right:20px}
+  .gal-side .st-btns{position:absolute;top:0;right:0;margin:0}
+  .gal-side>.label,.st-side>.label{padding-right:104px}
+  .gal-side .st-btns button{height:40px;min-width:40px;padding:0 12px}
+  .gal-wall{left:20px;right:20px;top:calc(var(--bar) + 120px);bottom:calc(var(--bar) + 120px)}
+  .mat{--mp:16px}
+  .mat .art{max-width:calc(100vw - 100px);max-height:calc(var(--vh) - var(--bar) * 2 - 300px)}
+  .plaque{left:20px;right:20px;width:auto;bottom:calc(var(--bar) + 14px);display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline;padding:12px 14px}
+  .pl-t{margin:0;font-size:1.25rem}
+  .pl-c{grid-column:1 / -1;min-height:0}
+  .pl-m{display:none}
+  .gal-light{background:radial-gradient(ellipse 70% 42% at 50% 45%,rgba(255,254,247,.96),rgba(255,254,247,0) 75%)}
 }
 @media (max-height:560px) and (min-width:761px){.s-lens h2,.al-title{font-size:3.4rem}}
 
 @media (prefers-reduced-motion:reduce){
   .px,.drift,.drift-s,.stage,.cine,.r1,.r2,.iris{transform:none!important;opacity:1!important}
-  .rv,.mask>span,.mast .ch,.rule,.col,.dir-img,.slide img,.card{transition:none!important}
+  .sw-wall{transform:rotate(-8deg)!important}
+  .rv,.mask>span,.mast .ch,.rule,.col,.dir-img,.slide img,.card,.piece,.gal-light{transition:none!important}
+  .sw-run{animation:none!important}
   .bars .on i::after{animation:none;transform:none}
   .lens{--o:.44}
 }
@@ -420,11 +490,13 @@ body[data-tone=olive] .prog i{background:var(--paper)}
 <section class="spread dark s-dir" data-title="Collections" data-thumb="images/photo-sample-mountains.jpg" aria-label="Collections">
   <div class="stage">
     <div class="dir-side">
-      <p class="dir-head label rv"><span>Collections</span><span class="acc">03</span></p>
+      <p class="dir-head label rv"><span>Collections</span><span class="acc">05</span></p>
       <ol class="dir-list" data-vscroll>
         <li><a class="dir-row on" href="#c1-landscapes" data-i="0"><span class="dir-n label">01</span><span class="dir-t">Landscapes</span><span class="dir-k label">The forte · 5 photos</span><span class="dir-go" aria-hidden="true">→</span></a></li>
         <li><a class="dir-row" href="#c2-moments" data-i="1"><span class="dir-n label">02</span><span class="dir-t">Moments</span><span class="dir-k label">Birthdays · Weddings · Events · 6 photos</span><span class="dir-go" aria-hidden="true">→</span></a></li>
         <li><a class="dir-row" href="#c3-portraits" data-i="2"><span class="dir-n label">03</span><span class="dir-t">Portraits</span><span class="dir-k label">People · 5 photos</span><span class="dir-go" aria-hidden="true">→</span></a></li>
+        <li><a class="dir-row" href="#c4-street" data-i="3"><span class="dir-n label">04</span><span class="dir-t">Street</span><span class="dir-k label">Candid · City life · 5 photos</span><span class="dir-go" aria-hidden="true">→</span></a></li>
+        <li><a class="dir-row" href="#c5-still-life" data-i="4"><span class="dir-n label">05</span><span class="dir-t">Still Life</span><span class="dir-k label">Objects · Light · Stillness · 5 photos</span><span class="dir-go" aria-hidden="true">→</span></a></li>
       </ol>
       <p class="dir-hint label rv" style="--d:900">Scroll the list · open a collection</p>
     </div>
@@ -432,7 +504,9 @@ body[data-tone=olive] .prog i{background:var(--paper)}
       <figure class="dir-img on" data-i="0"><img class="z bw" src="images/photo-sample-mountains.jpg" alt=""><img class="z col" src="images/photo-sample-mountains.jpg" alt="" aria-hidden="true"><figcaption class="dir-big">Landscapes</figcaption><div class="fan"><img src="images/photo-sample-sea-dusk.jpg" alt="" loading="lazy" decoding="async" style="--k:0"><img src="images/photo-sample-lake.jpg" alt="" loading="lazy" decoding="async" style="--k:1"><img src="images/photo-sample-dunes.jpg" alt="" loading="lazy" decoding="async" style="--k:2"></div></figure>
       <figure class="dir-img" data-i="1"><img class="z bw" src="images/photo-sample-lights.jpg" alt="" loading="lazy" decoding="async"><img class="z col" src="images/photo-sample-lights.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><figcaption class="dir-big">Moments</figcaption><div class="fan"><img src="images/photo-sample-rings.jpg" alt="" loading="lazy" decoding="async" style="--k:0"><img src="images/photo-sample-candles.jpg" alt="" loading="lazy" decoding="async" style="--k:1"><img src="images/photo-sample-confetti.jpg" alt="" loading="lazy" decoding="async" style="--k:2"></div></figure>
       <figure class="dir-img" data-i="2"><img class="z bw" src="images/photo-sample-portrait-sun.jpg" alt="" loading="lazy" decoding="async"><img class="z col" src="images/photo-sample-portrait-sun.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><figcaption class="dir-big">Portraits</figcaption><div class="fan"><img src="images/photo-sample-portrait-window.jpg" alt="" loading="lazy" decoding="async" style="--k:0"><img src="images/photo-sample-portrait-hat.jpg" alt="" loading="lazy" decoding="async" style="--k:1"><img src="images/photo-sample-portrait-studio.jpg" alt="" loading="lazy" decoding="async" style="--k:2"></div></figure>
-      <span class="dir-count label"><b>01</b> / 03</span>
+      <figure class="dir-img" data-i="3"><img class="z bw" src="images/photo-sample-street-crossing.jpg" alt="" loading="lazy" decoding="async"><img class="z col" src="images/photo-sample-street-crossing.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><figcaption class="dir-big">Street</figcaption><div class="fan"><img src="images/photo-sample-street-rain.jpg" alt="" loading="lazy" decoding="async" style="--k:0"><img src="images/photo-sample-street-alley.jpg" alt="" loading="lazy" decoding="async" style="--k:1"><img src="images/photo-sample-street-stairs.jpg" alt="" loading="lazy" decoding="async" style="--k:2"></div></figure>
+      <figure class="dir-img" data-i="4"><img class="z bw" src="images/photo-sample-still-fruit.jpg" alt="" loading="lazy" decoding="async"><img class="z col" src="images/photo-sample-still-fruit.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><figcaption class="dir-big">Still Life</figcaption><div class="fan"><img src="images/photo-sample-still-vase.jpg" alt="" loading="lazy" decoding="async" style="--k:0"><img src="images/photo-sample-still-coffee.jpg" alt="" loading="lazy" decoding="async" style="--k:1"><img src="images/photo-sample-still-bottles.jpg" alt="" loading="lazy" decoding="async" style="--k:2"></div></figure>
+      <span class="dir-count label"><b>01</b> / 05</span>
     </div>
   </div>
 </section>
@@ -498,6 +572,50 @@ body[data-tone=olive] .prog i{background:var(--paper)}
       <figure class="card" style="--rot:-1.5deg" data-src="images/photo-sample-portrait-hat.jpg" data-cap="Sunday"><div class="print"><img class=" bw" src="images/photo-sample-portrait-hat.jpg" alt="Silhouette of a person in a hat" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-portrait-hat.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></figure>
       <figure class="card" style="--rot:5deg" data-src="images/photo-sample-portrait-studio.jpg" data-cap="Green room — Studio, one light"><div class="print"><img class=" bw" src="images/photo-sample-portrait-studio.jpg" alt="Silhouette against a green backdrop" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-portrait-studio.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></figure>
       <figure class="card" style="--rot:-3deg" data-src="images/photo-sample-portrait-bouquet.jpg" data-cap="Held"><div class="print"><img class=" bw" src="images/photo-sample-portrait-bouquet.jpg" alt="A bouquet held in front of a white dress" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-portrait-bouquet.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></figure>
+    </div>
+  </div>
+</section>
+<section class="spread dark s-street" id="c4-street" data-title="Street" data-thumb="images/photo-sample-street-crossing.jpg" aria-label="Street">
+  <div class="stage">
+    <div class="sw-wall">
+      <div class="sw-col" style="--n:5"><div class="sw-run"><figure class="sw-ph ph" data-lb="images/photo-sample-street-crossing.jpg" data-cap="Crossing — Noon, long shadows" data-k="0"><img class=" bw" src="images/photo-sample-street-crossing.jpg" alt="People crossing a zebra crossing, seen from above" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-crossing.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph wide" data-lb="images/photo-sample-street-rain.jpg" data-cap="After rain — Neon on wet asphalt" data-k="1"><img class=" bw" src="images/photo-sample-street-rain.jpg" alt="A figure with an umbrella under neon signs reflected in the rain" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-rain.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-alley.jpg" data-cap="Alley light — One beam, one passer-by" data-k="2"><img class=" bw" src="images/photo-sample-street-alley.jpg" alt="A person walking through a beam of light in a dark alley" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-alley.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-stairs.jpg" data-cap="Steps — Geometry and a stranger" data-k="3"><img class=" bw" src="images/photo-sample-street-stairs.jpg" alt="A small figure on a long white staircase" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-stairs.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph wide" data-lb="images/photo-sample-street-bicycle.jpg" data-cap="Parked — Afternoon, out of focus" data-k="4"><img class=" bw" src="images/photo-sample-street-bicycle.jpg" alt="A bicycle leaning against a wall" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-bicycle.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-crossing.jpg" data-cap="Crossing — Noon, long shadows" data-k="0" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-crossing.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-crossing.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph wide" data-lb="images/photo-sample-street-rain.jpg" data-cap="After rain — Neon on wet asphalt" data-k="1" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-rain.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-rain.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-alley.jpg" data-cap="Alley light — One beam, one passer-by" data-k="2" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-alley.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-alley.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-stairs.jpg" data-cap="Steps — Geometry and a stranger" data-k="3" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-stairs.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-stairs.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph wide" data-lb="images/photo-sample-street-bicycle.jpg" data-cap="Parked — Afternoon, out of focus" data-k="4" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-bicycle.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-bicycle.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure></div></div>
+      <div class="sw-col" style="--n:5"><div class="sw-run"><figure class="sw-ph ph" data-lb="images/photo-sample-street-alley.jpg" data-cap="Alley light — One beam, one passer-by" data-k="2"><img class=" bw" src="images/photo-sample-street-alley.jpg" alt="A person walking through a beam of light in a dark alley" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-alley.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph wide" data-lb="images/photo-sample-street-stairs.jpg" data-cap="Steps — Geometry and a stranger" data-k="3"><img class=" bw" src="images/photo-sample-street-stairs.jpg" alt="A small figure on a long white staircase" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-stairs.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-bicycle.jpg" data-cap="Parked — Afternoon, out of focus" data-k="4"><img class=" bw" src="images/photo-sample-street-bicycle.jpg" alt="A bicycle leaning against a wall" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-bicycle.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-crossing.jpg" data-cap="Crossing — Noon, long shadows" data-k="0"><img class=" bw" src="images/photo-sample-street-crossing.jpg" alt="People crossing a zebra crossing, seen from above" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-crossing.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph wide" data-lb="images/photo-sample-street-rain.jpg" data-cap="After rain — Neon on wet asphalt" data-k="1"><img class=" bw" src="images/photo-sample-street-rain.jpg" alt="A figure with an umbrella under neon signs reflected in the rain" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-rain.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-alley.jpg" data-cap="Alley light — One beam, one passer-by" data-k="2" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-alley.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-alley.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph wide" data-lb="images/photo-sample-street-stairs.jpg" data-cap="Steps — Geometry and a stranger" data-k="3" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-stairs.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-stairs.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-bicycle.jpg" data-cap="Parked — Afternoon, out of focus" data-k="4" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-bicycle.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-bicycle.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-crossing.jpg" data-cap="Crossing — Noon, long shadows" data-k="0" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-crossing.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-crossing.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph wide" data-lb="images/photo-sample-street-rain.jpg" data-cap="After rain — Neon on wet asphalt" data-k="1" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-rain.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-rain.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure></div></div>
+      <div class="sw-col" style="--n:5"><div class="sw-run"><figure class="sw-ph ph" data-lb="images/photo-sample-street-bicycle.jpg" data-cap="Parked — Afternoon, out of focus" data-k="4"><img class=" bw" src="images/photo-sample-street-bicycle.jpg" alt="A bicycle leaning against a wall" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-bicycle.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph wide" data-lb="images/photo-sample-street-crossing.jpg" data-cap="Crossing — Noon, long shadows" data-k="0"><img class=" bw" src="images/photo-sample-street-crossing.jpg" alt="People crossing a zebra crossing, seen from above" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-crossing.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-rain.jpg" data-cap="After rain — Neon on wet asphalt" data-k="1"><img class=" bw" src="images/photo-sample-street-rain.jpg" alt="A figure with an umbrella under neon signs reflected in the rain" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-rain.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-alley.jpg" data-cap="Alley light — One beam, one passer-by" data-k="2"><img class=" bw" src="images/photo-sample-street-alley.jpg" alt="A person walking through a beam of light in a dark alley" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-alley.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph wide" data-lb="images/photo-sample-street-stairs.jpg" data-cap="Steps — Geometry and a stranger" data-k="3"><img class=" bw" src="images/photo-sample-street-stairs.jpg" alt="A small figure on a long white staircase" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-stairs.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-bicycle.jpg" data-cap="Parked — Afternoon, out of focus" data-k="4" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-bicycle.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-bicycle.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph wide" data-lb="images/photo-sample-street-crossing.jpg" data-cap="Crossing — Noon, long shadows" data-k="0" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-crossing.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-crossing.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-rain.jpg" data-cap="After rain — Neon on wet asphalt" data-k="1" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-rain.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-rain.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph" data-lb="images/photo-sample-street-alley.jpg" data-cap="Alley light — One beam, one passer-by" data-k="2" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-alley.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-alley.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure><figure class="sw-ph ph wide" data-lb="images/photo-sample-street-stairs.jpg" data-cap="Steps — Geometry and a stranger" data-k="3" aria-hidden="true"><img class=" bw" src="images/photo-sample-street-stairs.jpg" alt="" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-street-stairs.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure></div></div>
+    </div>
+    <div class="sw-shade"></div>
+    <div class="sw-side">
+      <p class="label acc rv">Collection 04 · Candid · City life</p>
+      <h2 class="al-title"><span class="mask"><span style="--d:200">Street</span></span></h2>
+      <p class="blurb rv" style="--d:500">Strangers, crossings, rain — the city when nobody is posing.</p>
+      <p class="sw-cap rv" style="--d:700" aria-live="polite"><span class="label acc">05 frames</span><span class="sw-t"></span></p>
+      <p class="sw-hint label rv" style="--d:850">Hover to stop the street</p>
+    </div>
+  </div>
+</section>
+<section class="spread light s-gal" id="c5-still-life" data-title="Still Life" data-thumb="images/photo-sample-still-fruit.jpg" aria-label="Still Life">
+  <div class="stage">
+    <div class="gal-light" aria-hidden="true"></div>
+    <div class="gal-side">
+      <p class="label acc rv">Collection 05 · Objects · Light · Stillness</p>
+      <h2 class="al-title"><span class="mask"><span style="--d:200">Still Life</span></span></h2>
+      <p class="blurb rv" style="--d:500">Ordinary things, given time and a single light.</p>
+      <div class="st-btns rv" style="--d:800">
+        <button type="button" class="gal-prev" aria-label="Previous piece">←</button>
+        <button type="button" class="gal-next" aria-label="Next piece">→</button>
+      </div>
+    </div>
+    <div class="gal-wall">
+      <figure class="piece on" data-lb="images/photo-sample-still-fruit.jpg" data-cap="Four fruits — Window light, dark wall" data-t="Four fruits" data-c="Window light, dark wall"><div class="frame"><div class="mat"><img class="art bw" src="images/photo-sample-still-fruit.jpg" alt="Apples and oranges on a wooden table" loading="lazy" decoding="async"><img class="art col" src="images/photo-sample-still-fruit.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></div></figure>
+      <figure class="piece" data-lb="images/photo-sample-still-vase.jpg" data-cap="Bouquet — Wildflowers in a white vase" data-t="Bouquet" data-c="Wildflowers in a white vase"><div class="frame"><div class="mat"><img class="art bw" src="images/photo-sample-still-vase.jpg" alt="A white vase of small flowers against a dark wall" loading="lazy" decoding="async"><img class="art col" src="images/photo-sample-still-vase.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></div></figure>
+      <figure class="piece" data-lb="images/photo-sample-still-coffee.jpg" data-cap="Morning — Coffee, steam, 7 a.m." data-t="Morning" data-c="Coffee, steam, 7 a.m."><div class="frame"><div class="mat"><img class="art bw" src="images/photo-sample-still-coffee.jpg" alt="A steaming cup of coffee on a saucer" loading="lazy" decoding="async"><img class="art col" src="images/photo-sample-still-coffee.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></div></figure>
+      <figure class="piece" data-lb="images/photo-sample-still-bottles.jpg" data-cap="Glass — Four bottles, one shelf" data-t="Glass" data-c="Four bottles, one shelf"><div class="frame"><div class="mat"><img class="art bw" src="images/photo-sample-still-bottles.jpg" alt="Four coloured glass bottles in a row" loading="lazy" decoding="async"><img class="art col" src="images/photo-sample-still-bottles.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></div></figure>
+      <figure class="piece" data-lb="images/photo-sample-still-books.jpg" data-cap="Candlelight — Books and a candle" data-t="Candlelight" data-c="Books and a candle"><div class="frame"><div class="mat"><img class="art bw" src="images/photo-sample-still-books.jpg" alt="A stack of books beside a lit candle" loading="lazy" decoding="async"><img class="art col" src="images/photo-sample-still-books.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></div></figure>
+    </div>
+    <div class="plaque rv" style="--d:900" aria-live="polite">
+      <p class="label"><b class="gal-i">01</b> / 05</p>
+      <p class="pl-t">Four fruits</p>
+      <p class="pl-c">Window light, dark wall</p>
+      <p class="pl-m label">Photograph · darrarfs</p>
     </div>
   </div>
 </section>
@@ -696,7 +814,14 @@ body[data-tone=olive] .prog i{background:var(--paper)}
     const f = e.target.closest('[data-lb]');
     if (!f) return;
     const sec = f.closest('.spread');
-    const els = [...sec.querySelectorAll('[data-lb]')].filter((el) => !el.closest('.off'));
+    let els = [...sec.querySelectorAll('[data-lb]')].filter((el) => !el.closest('.off'));
+    if (f.dataset.k) {   // street wall: each photo appears more than once — one entry per photo, in order
+      const one = new Map();
+      els.forEach((el) => one.has(el.dataset.k) || one.set(el.dataset.k, el));
+      els = [...one.values()].sort((a, b) => a.dataset.k - b.dataset.k);
+      return viewer(itemsOf(els), Math.max(0, els.findIndex((el) => el.dataset.k === f.dataset.k)));
+    }
+    if (sec._swiped && performance.now() - sec._swiped < 400) return;
     viewer(itemsOf(els), Math.max(0, els.indexOf(f)));
   });
 
@@ -859,6 +984,42 @@ body[data-tone=olive] .prog i{background:var(--paper)}
     stage.addEventListener('mouseenter', () => sec.classList.add('hold'));
     stage.addEventListener('mouseleave', () => sec.classList.remove('hold'));
     if (bars.length) bars[0].classList.add('on');
+  });
+
+  // ================= street wall: the hovered photo's caption =================
+  document.querySelectorAll('.s-street').forEach((sec) => {
+    const t = sec.querySelector('.sw-t');
+    sec.querySelector('.sw-wall').addEventListener('mouseover', (e) => {
+      const ph = e.target.closest('.sw-ph');
+      if (ph && t.textContent !== ph.dataset.cap) t.textContent = ph.dataset.cap;
+    });
+  });
+
+  // ================= gallery wall (still life): one framed print, the light dims between pieces =================
+  document.querySelectorAll('.s-gal').forEach((sec) => {
+    const pieces = [...sec.querySelectorAll('.piece')], num = sec.querySelector('.gal-i');
+    const t = sec.querySelector('.pl-t'), c = sec.querySelector('.pl-c'), wall = sec.querySelector('.gal-wall');
+    let on = 0, busy = false;
+    async function show(d) {
+      if (busy || pieces.length < 2) return; busy = true;
+      sec.classList.add('dim'); pieces[on].classList.remove('on');
+      await later(480);
+      on = (on + d + pieces.length) % pieces.length;
+      pieces[on].classList.add('on');
+      num.textContent = pad(on + 1); t.textContent = pieces[on].dataset.t; c.textContent = pieces[on].dataset.c;
+      sec.classList.remove('dim');
+      await later(350); busy = false;
+    }
+    sec.querySelector('.gal-next')?.addEventListener('click', () => show(1));
+    sec.querySelector('.gal-prev')?.addEventListener('click', () => show(-1));
+    let sx = null;
+    wall.addEventListener('pointerdown', (e) => { sx = e.clientX; });
+    wall.addEventListener('pointerup', (e) => {
+      if (sx == null) return;
+      const dx = e.clientX - sx; sx = null;
+      if (Math.abs(dx) > 40) { sec._swiped = performance.now(); show(dx < 0 ? 1 : -1); }
+    });
+    if (fine && !reduce) sec.addEventListener('mousemove', (e) => sec.style.setProperty('--lx', (e.clientX / innerWidth).toFixed(3)));
   });
 
   // ================= olive cursor + colour spotlight on the cover (mouse only) =================
