@@ -548,38 +548,17 @@
         "blurb": "The second someone forgets the camera is there.",
         "photos": [
           {
-            "image": "images/photo-sample-portrait-sun.jpg",
-            "title": "Golden",
-            "caption": "Late afternoon, backlit",
-            "alt": "Silhouette of a person against the sun",
-            "tag": ""
-          },
-          {
-            "image": "images/photo-sample-portrait-window.jpg",
-            "title": "Profile",
-            "caption": "Window light",
+            "image": "images/profile-fe3599.jpg",
+            "title": "",
+            "caption": "",
             "alt": "Silhouette in profile beside a window",
             "tag": ""
           },
           {
-            "image": "images/photo-sample-portrait-hat.jpg",
-            "title": "Sunday",
+            "image": "images/sunday-63496b.jpg",
+            "title": "",
             "caption": "",
-            "alt": "Silhouette of a person in a hat",
-            "tag": ""
-          },
-          {
-            "image": "images/photo-sample-portrait-studio.jpg",
-            "title": "Green room",
-            "caption": "Studio, one light",
-            "alt": "Silhouette against a green backdrop",
-            "tag": ""
-          },
-          {
-            "image": "images/photo-sample-portrait-bouquet.jpg",
-            "title": "Held",
-            "caption": "",
-            "alt": "A bouquet held in front of a white dress",
+            "alt": "",
             "tag": ""
           }
         ]
