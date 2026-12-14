@@ -446,45 +446,45 @@
     "signature": "— D.C.",
     "albums": [
       {
-        "title": "Portraits",
-        "kicker": "People",
-        "style": "stack",
-        "cover": "",
-        "blurb": "The second someone forgets the camera is there.",
+        "title": "Landscapes",
+        "kicker": "The forte",
+        "style": "cinema",
+        "cover": "images/photo-sample-mountains.jpg",
+        "blurb": "Where I go when I want to be quiet.",
         "photos": [
           {
-            "image": "images/photo-sample-portrait-sun.jpg",
-            "title": "Golden",
-            "caption": "Late afternoon, backlit",
-            "alt": "Silhouette of a person against the sun",
+            "image": "images/photo-sample-mountains.jpg",
+            "title": "First light",
+            "caption": "Ridges at dawn",
+            "alt": "Mountain ridges fading into a dawn sky",
             "tag": ""
           },
           {
-            "image": "images/photo-sample-portrait-window.jpg",
-            "title": "Profile",
-            "caption": "Window light",
-            "alt": "Silhouette in profile beside a window",
+            "image": "images/photo-sample-sea-dusk.jpg",
+            "title": "Low tide",
+            "caption": "Last light on the water",
+            "alt": "Sun setting over a calm sea",
             "tag": ""
           },
           {
-            "image": "images/photo-sample-portrait-hat.jpg",
-            "title": "Sunday",
-            "caption": "",
-            "alt": "Silhouette of a person in a hat",
+            "image": "images/photo-sample-lake.jpg",
+            "title": "Mirror",
+            "caption": "Still water, no wind",
+            "alt": "Mountains reflected in a still lake",
             "tag": ""
           },
           {
-            "image": "images/photo-sample-portrait-studio.jpg",
-            "title": "Green room",
-            "caption": "Studio, one light",
-            "alt": "Silhouette against a green backdrop",
+            "image": "images/photo-sample-dunes.jpg",
+            "title": "Ridgeline",
+            "caption": "Hard light, soft sand",
+            "alt": "Sand dunes in raking light",
             "tag": ""
           },
           {
-            "image": "images/photo-sample-portrait-bouquet.jpg",
-            "title": "Held",
-            "caption": "",
-            "alt": "A bouquet held in front of a white dress",
+            "image": "images/photo-sample-stars.jpg",
+            "title": "After dark",
+            "caption": "The sky, before the moon",
+            "alt": "Stars above a mountain ridge",
             "tag": ""
           }
         ]
@@ -541,45 +541,45 @@
         ]
       },
       {
-        "title": "Landscapes",
-        "kicker": "The forte",
-        "style": "cinema",
-        "cover": "images/photo-sample-mountains.jpg",
-        "blurb": "Where I go when I want to be quiet.",
+        "title": "Portraits",
+        "kicker": "People",
+        "style": "stack",
+        "cover": "",
+        "blurb": "The second someone forgets the camera is there.",
         "photos": [
           {
-            "image": "images/photo-sample-mountains.jpg",
-            "title": "First light",
-            "caption": "Ridges at dawn",
-            "alt": "Mountain ridges fading into a dawn sky",
+            "image": "images/photo-sample-portrait-sun.jpg",
+            "title": "Golden",
+            "caption": "Late afternoon, backlit",
+            "alt": "Silhouette of a person against the sun",
             "tag": ""
           },
           {
-            "image": "images/photo-sample-sea-dusk.jpg",
-            "title": "Low tide",
-            "caption": "Last light on the water",
-            "alt": "Sun setting over a calm sea",
+            "image": "images/photo-sample-portrait-window.jpg",
+            "title": "Profile",
+            "caption": "Window light",
+            "alt": "Silhouette in profile beside a window",
             "tag": ""
           },
           {
-            "image": "images/photo-sample-lake.jpg",
-            "title": "Mirror",
-            "caption": "Still water, no wind",
-            "alt": "Mountains reflected in a still lake",
+            "image": "images/photo-sample-portrait-hat.jpg",
+            "title": "Sunday",
+            "caption": "",
+            "alt": "Silhouette of a person in a hat",
             "tag": ""
           },
           {
-            "image": "images/photo-sample-dunes.jpg",
-            "title": "Ridgeline",
-            "caption": "Hard light, soft sand",
-            "alt": "Sand dunes in raking light",
+            "image": "images/photo-sample-portrait-studio.jpg",
+            "title": "Green room",
+            "caption": "Studio, one light",
+            "alt": "Silhouette against a green backdrop",
             "tag": ""
           },
           {
-            "image": "images/photo-sample-stars.jpg",
-            "title": "After dark",
-            "caption": "The sky, before the moon",
-            "alt": "Stars above a mountain ridge",
+            "image": "images/photo-sample-portrait-bouquet.jpg",
+            "title": "Held",
+            "caption": "",
+            "alt": "A bouquet held in front of a white dress",
             "tag": ""
           }
         ]
