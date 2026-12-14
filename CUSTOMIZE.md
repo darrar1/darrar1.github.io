@@ -182,7 +182,7 @@ them equal.
 - Inside a collection, **+ Add photo** → choose the file, optional title and caption. **↑ Up / ↓ Down** sets the order (also the order of collections in the directory).
 - Upload photos in colour: the site shows them in black & white and brings the colour back on hover / in the viewer.
 - **Cover photo** — one of your best shots (not a photo of you). **Cover title** is the giant word (darrarfs).
-- **Behind the lens** — your name, a sentence and tags. The optional picture appears inside the lens when its aperture opens.
+- **Behind the lens** — a magazine-style profile: **Your portrait** (shown big in black & white; a plain white or light background melts into the page), your name, an opening line, **Your story** (as long as you like — an empty line starts a new paragraph; visitors scroll it inside the page) and an optional **Pull quote** shown large in the middle. The story starts as a draft — rewrite it in your own words.
 - The photos it starts with are **samples** (a "Sample photos" tag shows at the top until none are left) — replace or delete them.
 
 Press **Preview → Photographs** to check before publishing (the preview shows the pages stacked, without animation). If you change the cover, ask Claude to re-make `images/photos-share.jpg` (the link-preview picture).

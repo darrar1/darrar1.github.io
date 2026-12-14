@@ -297,7 +297,7 @@ R.caseMain = (c, p, i) => {
 
 // ===========================================================================
 // Photographs (photos.html) — the darrarfs magazine. Content: c.photos (Admin → Photographs).
-// Pages: cover · foreword · collections directory · one page per collection · behind the lens · contact.
+// Pages: cover · foreword · collections directory · one page per collection · behind the lens (profile) · contact.
 // Each collection picks a style: "stack" (print stack — portraits), "sheet" (contact sheet with
 // filters + loupe — events), "cinema" (full-screen slideshow that develops into colour — landscapes),
 // "street" (tilted wall of photo columns drifting up and down — street photography),
@@ -308,7 +308,7 @@ export const PHOTO_DEFAULTS = {
   cover: '', coverAlt: '', coverWords: ['Seen,', '*not said.*'],
   foreword: ['I photograph the *quiet*', 'between moments.'], signature: '— D.C.',
   albums: [],
-  aboutImage: '', aboutName: ['Daryll', '*Celestial*'], aboutText: '', tags: [],
+  aboutImage: '', aboutName: ['Daryll', '*Celestial*'], aboutText: '', story: '', quote: '', tags: [],
   closing: ["Let's make", 'something', '*that stays.*'], email: '',
 };
 export const ALBUM_STYLES = ['stack', 'sheet', 'cinema', 'street', 'gallery'];
@@ -508,25 +508,29 @@ R.photos = (c) => {
     });
   }
 
+  // Behind the lens: a magazine profile — portrait left, the story right (scrolls inside the page).
   const me = src(P.aboutImage);
-  const scale = ['∞', '10', '5', '3', '2', '1.5', '1', '0.7', '0.5'].map((d) => `${d}  ·  `).join('').repeat(2);
+  const who = (P.aboutName || []).map((x) => String(x).replace(/\*/g, '')).join(' ').trim();
+  const paras = String(P.story || '').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const mins = Math.max(1, Math.round(paras.join(' ').split(/\s+/).length / 200));
+  const body = paras.map((x, k) => `<p${k ? '' : ' class="lede"'}>${emph(x).replace(/\n/g, '<br>')}</p>`);
+  if (P.quote && paras.length) body.splice(Math.ceil(paras.length / 2), 0, `<blockquote>${emph(P.quote)}</blockquote>`);
+  const tags = (P.tags || []).length ? `<div class="tags">${P.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : '';
   out.push(
-    '<section class="spread dark s-lens" data-title="Behind the lens" aria-label="Behind the lens">',
+    `<section class="spread light s-about" id="behind-the-lens" data-title="Behind the lens"${me ? ` data-thumb="${me}"` : ''} aria-label="Behind the lens">`,
     '  <div class="stage">',
-    '    <div class="lens rv" style="--d:100" aria-hidden="true">',
-    '      <div class="ring r1"></div>',
-    `      <svg class="ring r2" viewBox="0 0 200 200"><defs><path id="lensArc" d="M100,100 m-86,0 a86,86 0 1,1 172,0 a86,86 0 1,1 -172,0"/></defs><text><textPath href="#lensArc">${esc(scale)}</textPath></text></svg>`,
-    '      <div class="glass">',
-    me ? `        <img src="${me}" alt="" loading="lazy" decoding="async">` : `        <span class="glass-mark">${esc(mast)}</span>`,
-    `        <div class="iris">${Array.from({ length: 8 }, (_, k) => `<i style="--b:${k}"></i>`).join('')}</div>`,
-    '      </div>',
-    '      <p class="exif label">ƒ/2.8 · 1/250 · ISO 200</p>',
+    '    <div class="ab-fig">',
+    me ? `      <figure class="ab-ph"><div class="ab-in">${pics(me, who ? `Portrait of ${who}` : 'Portrait', 'ab-img')}</div></figure>`
+      : `      <div class="ab-ph ab-empty" aria-hidden="true"><span>${esc(mast)}</span></div>`,
+    `      <p class="ab-cap label rv" style="--d:1200">${esc(who)}${P.place ? ` — ${esc(P.place)}` : ''}</p>`,
     '    </div>',
-    '    <div class="txt">',
-    '      <p class="label acc rv" style="--d:300">Behind the lens</p>',
+    '    <div class="ab-txt">',
+    `      <p class="ab-kick label rv" style="--d:300"><span class="acc">Behind the lens</span>${paras.length ? `<span>${mins} min read</span>` : ''}</p>`,
     `      <h2>${masks(P.aboutName || [], 450)}</h2>`,
-    P.aboutText ? `      <p class="about rv" style="--d:850">${esc(P.aboutText)}</p>` : null,
-    (P.tags || []).length ? `      <div class="tags rv" style="--d:1000">${P.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : null,
+    P.aboutText ? `      <p class="ab-dek rv" style="--d:800">${emph(P.aboutText)}</p>` : null,
+    paras.length
+      ? `      <div class="ab-read rv" style="--d:950"><i class="ab-prog" aria-hidden="true"></i><div class="ab-body" data-vscroll tabindex="0" role="region" aria-label="The story">${body.join('')}${P.signature ? `<p class="ab-sign">${esc(P.signature)}</p>` : ''}${tags}</div></div>`
+      : tags ? `      <div class="rv" style="--d:950">${tags}</div>` : null,
     '    </div>',
     '  </div>',
     '</section>');

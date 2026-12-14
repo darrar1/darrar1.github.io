@@ -673,12 +673,14 @@
         ]
       }
     ],
-    "aboutImage": "",
+    "aboutImage": "images/darrarfs-portrait.jpg",
     "aboutName": [
       "Daryll",
       "*Celestial*"
     ],
     "aboutText": "Photographer and developer from the Philippines. I look for light first, then the story.",
+    "story": "Most of photography, for me, is waiting — for a cloud to move, for a crowd to thin out, for someone to forget the camera is there.\n\nLandscapes are where I go to be quiet. Portraits, birthdays and weddings are where I go to listen: the glance across a room, the laugh that comes a second after the posed one. My job is to be ready for it, and to stay out of its way.\n\nI also write software for a living. Code and photography ask the same thing of me — patience, and an eye for what can be left out.\n\nEvery photograph here was a moment that would have passed without anyone noticing. If you have one worth keeping, I'd like to hear about it.",
+    "quote": "Be ready for it, and *stay out of its way.*",
     "tags": [
       "Portraits",
       "Events",

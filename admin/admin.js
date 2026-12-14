@@ -295,9 +295,11 @@ const SECTIONS = [
       { k: 'foreword', label: 'Foreword', type: 'lines', hint: 'The quote on page 2, one line per line. Empty = no foreword page.' },
       t('signature', 'Signature', 24),
       { k: '_h3', label: 'Behind the lens', type: 'heading' },
-      img('aboutImage', 'Picture inside the lens (optional)', 1400, { hint: 'Shown when the aperture opens — e.g. your camera or a favourite photo. Empty = dark glass with your cover title.' }),
+      img('aboutImage', 'Your portrait', 1600, { hint: 'A portrait of you, shown big in black & white (colour on hover). A plain white or light background melts into the page. Taller than wide works best.' }),
       { k: 'aboutName', label: 'Name', type: 'lines', hint: 'One per line.' },
-      ta('aboutText', 'One or two sentences', 200),
+      ta('aboutText', 'Opening line (under your name)', 200),
+      ta('story', 'Your story', 5000, { rows: 12, hint: 'Write as much as you like. Leave an empty line between paragraphs. The first letter becomes a large olive initial, and the story ends with your Signature (set under Cover). Visitors scroll it inside the page.' }),
+      t('quote', 'Pull quote (optional)', 140, { hint: 'One line from your story, shown large in the middle of it.' }),
       { k: 'tags', label: 'What you shoot', type: 'lines', hint: 'One per line, shown as small tags — e.g. Portraits' },
       { k: '_h4', label: 'Back cover', type: 'heading' },
       { k: 'closing', label: 'Closing words', type: 'lines', hint: 'One per line.' },
@@ -354,7 +356,7 @@ function fieldEl(obj, f) {
   switch (f.type) {
     case 'heading': row.className = 'field field-h'; row.append(h('h3', { class: 'list-h' }, f.label)); break;
     case 'text': case 'url': case 'textarea': case 'readonly': {
-      const inp = f.type === 'textarea' ? h('textarea', { id, maxlength: f.max || null, rows: 3 })
+      const inp = f.type === 'textarea' ? h('textarea', { id, maxlength: f.max || null, rows: f.rows || 3 })
         : h('input', { id, type: f.type === 'url' ? 'url' : 'text', maxlength: f.max || null, readonly: f.type === 'readonly' || null,
           autocomplete: 'off', spellcheck: f.type === 'url' ? 'false' : null, inputmode: f.type === 'url' ? 'url' : null });
       if (hint) inp.setAttribute('aria-describedby', id + 'h');
@@ -597,7 +599,7 @@ function previewHTML(path) {
   const fixPhotos = `<style>html,body{overflow:auto!important;height:auto!important}.deck{position:static!important;display:block!important;overflow:visible!important}
 .spread{height:100vh!important}.rv,.mask>span,.mast .ch{opacity:1!important;transform:none!important}.curtain,.ctrl,.cur{display:none!important}
 .rule{transform:none!important}.top{position:absolute!important}.sample{position:absolute!important}
-.stack{opacity:1!important}.film.rv{transform:translateY(-50%)!important}.lens{--o:.44!important}.slide.on .col{opacity:1}.sw-run{animation:none!important}.gal-light{opacity:1!important}</style>`;
+.stack{opacity:1!important}.film.rv{transform:translateY(-50%)!important}.ab-ph{clip-path:none!important}.ab-img{--z:1!important}.slide.on .col{opacity:1}.sw-run{animation:none!important}.gal-light{opacity:1!important}</style>`;
   return html.replace(/<head>/i, '<head>' + fix + (path === 'photos.html' ? fixPhotos : ''));
 }
 function openPreview() {
