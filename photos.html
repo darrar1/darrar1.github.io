@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
-  PHOTOGRAPHS — the photo magazine (linked from the "Photographs" button in the nav).
-  Photos, captions and words: Admin → Photographs (they live in content/portfolio.json).
+  PHOTOGRAPHS — darrarfs, the photo magazine (linked from the "Photographs" button in the nav).
+  Photos, collections, captions and words: Admin → Photographs (they live in content/portfolio.json).
   Everything between CMS:photos markers is rebuilt on every publish — style it here,
   change its markup in admin/templates.js (R.photos), then run node admin/tools/regenerate.mjs.
 -->
@@ -9,17 +9,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Photographs — Daryll Celestial</title>
-<meta name="description" content="Photographs by Daryll Celestial — an interactive magazine." />
+<title>darrarfs — Photographs by Daryll Celestial</title>
+<meta name="description" content="darrarfs — portraits, moments and landscapes by Daryll Celestial. An interactive photo magazine." />
 <meta property="og:type" content="website" />
-<meta property="og:site_name" content="Daryll Celestial" />
-<meta property="og:title" content="Photographs — Daryll Celestial" />
-<meta property="og:description" content="Photographs by Daryll Celestial — an interactive magazine." />
+<meta property="og:site_name" content="darrarfs" />
+<meta property="og:title" content="darrarfs — Photographs" />
+<meta property="og:description" content="Portraits, moments and landscapes by Daryll Celestial — an interactive photo magazine." />
 <meta property="og:url" content="https://darrar1.github.io/photos.html" />
 <meta property="og:image" content="https://darrar1.github.io/images/photos-share.jpg" />
 <meta property="og:image:width" content="2400" />
 <meta property="og:image:height" content="1260" />
-<meta property="og:image:alt" content="Daryll — Photographs, No. 01" />
+<meta property="og:image:alt" content="darrarfs — Photographs, No. 01" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://darrar1.github.io/images/photos-share.jpg" />
 <meta name="theme-color" content="#0d0d0c" />
@@ -31,6 +31,8 @@
 @font-face{font-family:"Inter";src:url(assets/photos/inter-latin-300-normal.woff2) format("woff2");font-weight:300;font-display:swap}
 @font-face{font-family:"Inter";src:url(assets/photos/inter-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Inter";src:url(assets/photos/inter-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@property --r{syntax:"<length>";inherits:true;initial-value:0px}
+@property --o{syntax:"<number>";inherits:true;initial-value:.06}
 
 /* ===== PALETTE — black, white, olive ===== */
 :root{
@@ -48,9 +50,10 @@ body{font-family:var(--sans);color:var(--paper);-webkit-font-smoothing:antialias
 img{display:block;max-width:100%}
 a{color:inherit}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+ol{list-style:none}
 :focus-visible{outline:1px solid var(--olive-l);outline-offset:4px}
 .label{font:500 10.5px/1.5 var(--sans);letter-spacing:.26em;text-transform:uppercase}
-.serif{font-family:var(--serif);font-weight:400;letter-spacing:-.01em}
+.acc{color:var(--acc)}
 em{font-style:italic;color:var(--acc)}
 .skip{position:fixed;left:12px;top:-60px;z-index:90;background:var(--paper);color:var(--ink);padding:10px 14px;font-size:13px}
 .skip:focus{top:12px}
@@ -67,121 +70,195 @@ em{font-style:italic;color:var(--acc)}
 .px{transform:translate3d(calc(var(--p) * -14%),0,0) scale(1.22);will-change:transform}
 .drift{transform:translate3d(calc(var(--p) * 38vw),0,0)}
 .drift-s{transform:translate3d(calc(var(--p) * 14vw),0,0)}
-.muted{opacity:.62}
 
-/* photos: black & white first, colour on hover (the colour layer only fades — never an animated filter) */
+/* photos: black & white first, colour on hover (only the colour layer fades — never an animated filter) */
+.bw{filter:grayscale(1) contrast(1.06)}
+.col{opacity:0;transition:opacity 1.1s var(--ease)}
 .ph{position:relative;overflow:hidden;background:#1b1b19;margin:0}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ph .bw{filter:grayscale(1) contrast(1.06)}
-.ph .col{opacity:0;transition:opacity 1.1s var(--ease)}
-@media (hover:hover){.ph:hover .col{opacity:1}}
-.ph[data-lb]{cursor:zoom-in}
-.curtain{position:absolute;inset:0;background:var(--fill);transform-origin:right;transition:transform 1.4s var(--ease);transition-delay:calc(var(--d,0) * 1ms);z-index:2}
-.is-in .curtain{transform:scaleX(0)}
+[data-lb]{cursor:zoom-in}
 
-/* reveal choreography (replays each time a spread comes back into view) */
+/* reveal choreography (replays each time a page comes back into view) */
 .rv{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease),transform 1.2s var(--ease);transition-delay:calc(var(--d,0) * 1ms)}
 .is-in .rv{opacity:1;transform:none}
-.mask{display:block;overflow:hidden;padding-bottom:.04em}
+.mask{display:block;overflow:hidden;padding-bottom:.06em}
 .mask>span{display:block;transform:translateY(105%);transition:transform 1.3s var(--ease);transition-delay:calc(var(--d,0) * 1ms)}
 .is-in .mask>span{transform:none}
+.al-title{font:400 clamp(3.2rem,7.4vw,8rem)/.86 var(--serif);letter-spacing:-.035em;margin:14px 0 18px}
+.blurb{font:300 clamp(15px,1.15vw,17px)/1.6 var(--sans);opacity:.72;max-width:32ch}
 
-/* ----- cover ----- */
+/* ----- 1 · cover ----- */
 .s-cover .ph{position:absolute;inset:0;background:var(--ink)}
-.s-cover .ph img{object-position:50% 10%}
-@property --r{syntax:"<length>";inherits:true;initial-value:0px}
+.s-cover .ph img{object-position:50% 50%}
 .spot{position:absolute;inset:0;--r:0px;transition:--r .9s var(--ease);
   -webkit-mask-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),#000 0,#000 calc(var(--r) * .45),transparent var(--r));
           mask-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),#000 0,#000 calc(var(--r) * .45),transparent var(--r))}
 .spot.on{--r:min(30vw,300px)}
-.s-cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,12,.55) 0%,rgba(13,13,12,0) 34%,rgba(13,13,12,0) 58%,rgba(13,13,12,.85) 100%);pointer-events:none}
+.s-cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,13,12,.6) 0%,rgba(13,13,12,0) 36%,rgba(13,13,12,0) 56%,rgba(13,13,12,.85) 100%);pointer-events:none}
 .cover-hint{position:absolute;z-index:3;right:clamp(20px,4vw,56px);top:calc(var(--bar) + 2px);opacity:.55;display:none}
 html.fine .cover-hint{display:block}
-.mast{position:absolute;left:0;right:0;top:calc(var(--bar) - .02em);text-align:center;font:400 clamp(5rem,27.5vw,64vh)/.78 var(--serif);letter-spacing:-.035em;white-space:nowrap;pointer-events:none}
+.mast{position:absolute;left:0;right:0;top:calc(var(--bar) - .06em);text-align:center;white-space:nowrap;pointer-events:none;
+  font:400 clamp(4rem,min(calc(196vw / var(--len,8)),62vh),40rem)/.8 var(--serif);letter-spacing:-.04em}
 .mast .ch{display:inline-block;transform:translateY(60%);opacity:0;transition:transform 1.5s var(--ease),opacity 1.2s var(--ease);transition-delay:calc(200ms + var(--i) * 70ms)}
 .is-in .mast .ch{transform:none;opacity:1}
 .cover-foot{position:absolute;left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:calc(var(--bar) + 18px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px;pointer-events:none}
 .cover-line{font:italic 400 clamp(2rem,4.6vw,4.4rem)/.95 var(--serif)}
-.issue{text-align:right;opacity:.8;line-height:1.9}
+.issue{text-align:right;opacity:.85;line-height:1.9}
 .issue .no{display:block;font:italic 400 clamp(2.4rem,5vw,4.6rem)/.9 var(--serif);letter-spacing:0;text-transform:none;color:var(--acc)}
 
-/* ----- foreword ----- */
+/* ----- 2 · foreword ----- */
 .s-word .stage{display:grid;place-items:center;padding:var(--bar) 8vw}
 .s-word .wrap{max-width:1100px;text-align:center}
-.s-word .label{color:var(--acc)}
 .s-word h2{margin:28px 0 30px;font:400 clamp(2.4rem,7.2vw,7.6rem)/.92 var(--serif);letter-spacing:-.025em}
 .rule{display:block;width:64px;height:1px;background:currentColor;margin:0 auto;transform:scaleX(0);transition:transform 1.2s var(--ease) .9s}
 .is-in .rule{transform:none}
 .sig{margin-top:18px;font:italic 400 1.35rem var(--serif);opacity:.7}
 
-/* ----- feature: one photo + one big word ----- */
-.s-feat .main{position:absolute;top:0;bottom:0;right:0;width:52vw}
-.s-feat .num{position:absolute;left:var(--side);top:calc(var(--bar) + 4vh);color:var(--acc)}
-.s-feat .cap{position:absolute;left:var(--side);top:calc(var(--bar) + 4vh + 34px);max-width:22ch;font:300 15px/1.55 var(--sans);opacity:.62}
-.s-feat .word{position:absolute;left:clamp(14px,4vw,64px);bottom:calc(var(--bar) + 2vh);z-index:3;pointer-events:none;white-space:nowrap;
-  font:italic 400 clamp(4rem,min(24vw,calc(118vw / var(--len,6))),26rem)/.8 var(--serif);letter-spacing:-.04em}
-.s-feat.flip .main{right:auto;left:0}
-.s-feat.light .main{top:var(--bar);bottom:var(--bar)}   /* keep the dark menu text off the photo */
-.s-feat.flip .num,.s-feat.flip .cap{left:auto;right:var(--side);text-align:right}
-.s-feat.flip .word{left:auto;right:clamp(14px,4vw,64px)}
+/* ----- 3 · collections directory: list left, picture right ----- */
+.dir-side{position:absolute;left:var(--side);top:var(--bar);bottom:var(--bar);width:42vw;display:flex;flex-direction:column}
+.dir-head{display:flex;justify-content:space-between;padding:3vh 0 14px;border-bottom:1px solid rgba(239,238,232,.14)}
+.dir-list{flex:1;overflow-y:auto;scrollbar-width:none;padding:24vh 0;scroll-snap-type:y proximity;overscroll-behavior:contain;
+  -webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.dir-list::-webkit-scrollbar{display:none}
+.dir-list li{scroll-snap-align:center}
+.dir-row{display:grid;grid-template-columns:clamp(2.4rem,4vw,3.6rem) 1fr auto;align-items:baseline;padding:1.8vh 0;text-decoration:none;opacity:.24;
+  transition:opacity .6s var(--ease),transform .8s var(--ease)}
+.dir-row.on{opacity:1;transform:translateX(1.4vw)}
+.dir-n{color:var(--acc);position:relative}
+.dir-n::after{content:"";position:absolute;left:0;top:calc(100% + 6px);height:1px;width:1.6rem;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease)}
+.dir-row.on .dir-n::after{transform:none}
+.dir-t{font:400 clamp(2.6rem,5.8vw,6.6rem)/.95 var(--serif);letter-spacing:-.03em}
+.dir-row.on .dir-t{font-style:italic}
+.dir-k{grid-column:2;margin-top:10px;opacity:.65}
+.dir-go{grid-row:1;grid-column:3;font-size:1.6rem;color:var(--acc);opacity:0;transform:translateX(-14px);transition:opacity .5s,transform .7s var(--ease)}
+.dir-row.on .dir-go{opacity:1;transform:none}
+.dir-hint{padding-top:12px;opacity:.38}
+.dir-view{position:absolute;right:0;top:0;bottom:0;width:50vw;overflow:hidden;background:#111}
+.dir-img{position:absolute;inset:0;margin:0;clip-path:inset(0 0 0 100%);transition:clip-path 1.15s var(--ease);z-index:1}
+.dir-img.on{clip-path:inset(0);z-index:3}
+.dir-img.was{clip-path:inset(0);z-index:2;transition:none}
+.dir-img .z{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.2);transition:transform 1.8s var(--ease),opacity 1.1s var(--ease)}
+.dir-img.on .z,.dir-img.was .z{transform:scale(1.02)}
+.dir-view:hover .dir-img.on .col{opacity:1}
+.dir-img::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(13,13,12,.7),transparent 45%);pointer-events:none}
+.dir-big{position:absolute;z-index:2;left:6%;bottom:calc(var(--bar) + 5vh);font:italic 400 clamp(3rem,8vw,9rem)/.85 var(--serif);letter-spacing:-.03em;
+  color:transparent;-webkit-text-stroke:1px rgba(239,238,232,.85);opacity:0;transform:translateY(40px);transition:opacity .9s .35s,transform 1.2s var(--ease) .35s}
+.dir-img.on .dir-big{opacity:1;transform:none}
+.fan{position:absolute;z-index:2;right:8%;bottom:calc(var(--bar) + 5vh);width:min(8vw,110px);aspect-ratio:4/5}
+.fan img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1);border:3px solid var(--paper);box-shadow:0 18px 30px -10px rgba(0,0,0,.6);
+  opacity:0;transform:translateY(40px);transition:opacity .6s,transform 1s var(--ease);transition-delay:calc(450ms + var(--k) * 90ms)}
+.dir-img.on .fan img{opacity:1;transform:translateX(calc((var(--k) - 1) * 62%)) rotate(calc((var(--k) - 1) * 9deg))}
+.dir-count{position:absolute;z-index:4;right:var(--side);top:calc(var(--bar) + 3vh)}
+.dir-count b{font-weight:500;color:var(--olive-l)}
 
-/* ----- full screen ----- */
-.s-full .main{position:absolute;inset:0}
-.s-full .big{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;color:var(--paper);white-space:nowrap;
-  font:400 clamp(3.4rem,min(25vw,calc(128vw / var(--len,6))),30rem)/.8 var(--serif);letter-spacing:-.05em}
-.s-full .big .mask>span{transition-duration:1.6s}
-.s-full .cap{position:absolute;left:clamp(20px,4vw,56px);bottom:calc(var(--bar) + 18px);opacity:.75}
-.s-full .cap b{color:var(--acc);font-weight:500}
+/* ----- collection style: print stack (portraits) ----- */
+.ghost{position:absolute;right:-1vw;bottom:calc(var(--bar) - .2em);font:italic 400 clamp(8rem,24vw,30rem)/.8 var(--serif);letter-spacing:-.04em;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:1px rgba(13,13,12,.12);pointer-events:none}
+.st-side{position:absolute;left:var(--side);top:50%;transform:translateY(-50%);width:min(34vw,460px);z-index:2}
+.st-count{margin-top:30px}
+.st-count b{font-weight:500;color:var(--acc)}
+.st-cap{margin-top:6px;min-height:1.3em;font:italic 400 1.45rem/1.3 var(--serif);transition:opacity .4s}
+.st-btns{display:flex;gap:8px;margin-top:22px}
+.st-btns button{height:46px;min-width:46px;padding:0 16px;border:1px solid rgba(13,13,12,.22);border-radius:99px;transition:background .3s,color .3s}
+.st-btns button:hover{background:var(--ink);color:var(--paper)}
+.stack{position:absolute;right:13vw;top:50%;width:min(29vw,50vh);aspect-ratio:4/5;transform:translateY(-50%) rotateX(var(--ty,0deg)) rotateY(var(--tx,0deg));
+  transition:transform .6s var(--ease);touch-action:pan-y;cursor:pointer;outline-offset:16px;z-index:2}
+.stack{opacity:0;transition:opacity 1s .3s,transform .6s var(--ease)}
+.is-in .stack{opacity:1}
+.card{position:absolute;inset:0;margin:0;z-index:calc(50 - var(--k,0));opacity:1;
+  transform:translate3d(calc(var(--k,0) * 12px),calc(var(--k,0) * -9px),0) rotate(var(--rot));transition:transform .75s var(--ease),opacity .5s}
+.card.is-top{transform:rotate(calc(var(--rot) * .35))}
+.card.deep{opacity:0}
+.card.fly{transform:translate3d(var(--fx,150%),-8%,0) rotate(var(--fr,24deg));opacity:0;transition:transform .55s cubic-bezier(.5,0,.75,0),opacity .55s}
+.print{position:absolute;inset:0;background:#f8f7f2;box-shadow:0 34px 60px -26px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.12)}
+.print img{position:absolute;left:5%;right:5%;top:4.5%;width:90%;height:79%;object-fit:cover}
+@media (hover:hover){.card.is-top:hover .col{opacity:1}}
 
-/* ----- two photos, side by side ----- */
-.s-dip .stage{display:flex;justify-content:center;align-items:center;gap:clamp(14px,3.4vw,56px);padding:calc(var(--bar) + 10px) 6vw}
-.s-dip figure{position:relative;width:min(27vw,44vh);margin:0}
-.s-dip figure:nth-of-type(1){margin-bottom:14vh}
-.s-dip figure:nth-of-type(2){margin-top:14vh}
-.s-dip .ph{aspect-ratio:11/16}
-.s-dip figcaption{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:12px}
-.s-dip figcaption .serif{font-size:clamp(1.5rem,2.6vw,2.4rem);font-style:italic}
-.s-dip figcaption .label{color:var(--acc)}
-.s-dip .aside{position:absolute;left:var(--side);top:50%;transform:translateY(-50%) rotate(-90deg);transform-origin:left top;opacity:.45}
-
-/* ----- two photos, overlapping ----- */
-.s-duo .a{position:absolute;left:var(--side);top:calc(var(--bar) + 2vh);width:56vw;height:58vh}
-.s-duo .b{position:absolute;right:var(--side);bottom:calc(var(--bar) + 4vh);width:30vw;height:34vh;z-index:2;box-shadow:0 30px 60px -20px rgba(0,0,0,.35)}
-.s-duo .t1{position:absolute;right:var(--side);top:calc(var(--bar) + 4vh);text-align:right}
-.s-duo .t2{position:absolute;left:var(--side);bottom:calc(var(--bar) + 4vh)}
-.s-duo .t1 .serif,.s-duo .t2 .serif{display:block;font-size:clamp(2.6rem,6.4vw,6.6rem);line-height:.9;font-style:italic}
-.s-duo .label{color:var(--acc)}
-
-/* ----- contact sheet ----- */
+/* ----- collection style: contact sheet with filters + loupe (events) ----- */
 .spread.s-sheet{background:var(--ink-2)}
-.s-sheet .stage{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(var(--bar) + 8px) 5vw}
-.s-sheet .head{width:min(1080px,100%);display:flex;justify-content:space-between;align-items:baseline;margin-bottom:22px}
-.s-sheet .head .serif{font-size:clamp(1.8rem,3.4vw,3rem);font-style:italic}
-.s-sheet .head .label{color:var(--acc)}
-.film{width:min(1080px,100%);display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:clamp(6px,1.1vw,14px);padding:clamp(18px,2.6vw,30px) clamp(8px,1.4vw,16px);background:#060606;position:relative}
+.mo-side{position:absolute;left:var(--side);top:50%;transform:translateY(-50%);width:min(28vw,380px);z-index:2}
+.kicker{opacity:.7;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chip{border:1px solid rgba(239,238,232,.24);padding:9px 14px;border-radius:99px;font-size:12px;letter-spacing:.03em;transition:background .35s,color .35s,border-color .35s}
+.chip:hover{border-color:var(--olive-l)}
+.chip[aria-pressed=true]{background:var(--olive-l);border-color:var(--olive-l);color:var(--ink)}
+.loupe-hint{margin-top:22px;opacity:.38;display:none}
+html.fine .loupe-hint{display:block}
+.film{position:absolute;right:var(--side);top:50%;transform:translateY(-50%);width:min(56vw,1000px);display:grid;grid-template-columns:repeat(var(--cols,3),1fr);
+  gap:26px clamp(6px,1.1vw,14px);padding:clamp(20px,2.8vw,34px) clamp(10px,1.4vw,16px) clamp(30px,3.6vw,44px);background:#060606}
+.is-in .film.rv{transform:translateY(-50%)}
+.film.rv{transform:translateY(calc(-50% + 28px))}
 .film::before,.film::after{content:"";position:absolute;left:0;right:0;height:clamp(10px,1.4vw,16px);background:radial-gradient(circle at center,#2a2a27 0 38%,transparent 42%);background-size:clamp(16px,2vw,24px) 100%}
 .film::before{top:clamp(4px,.6vw,7px)} .film::after{bottom:clamp(4px,.6vw,7px)}
 .fr{position:relative}
+.fr.off{display:none}
+.fr.pop{animation:pop .7s var(--ease) both;animation-delay:calc(var(--j,0) * 45ms)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
 .fr .ph{aspect-ratio:3/2}
 .fr .ph img{filter:grayscale(1);transition:transform 1.2s var(--ease)}
-.fr:hover .ph img{transform:scale(1.06)}
-.fr .n{position:absolute;left:2px;bottom:-1.5em;font:500 9px/1 var(--sans);letter-spacing:.2em;color:var(--acc);opacity:.85}
-.pencil{position:absolute;inset:-24% -16%;width:132%;height:148%;pointer-events:none;z-index:3;overflow:visible}
-.pencil path{fill:none;stroke:var(--olive-l);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.6s var(--ease) .7s}
-.is-in .pencil path{stroke-dashoffset:0}
-.keep{position:absolute;right:-6%;top:-38%;font:italic 400 clamp(1.1rem,1.8vw,1.6rem)/1 var(--serif);color:var(--olive-l);transform:rotate(-8deg);z-index:4;pointer-events:none}
-.s-sheet .foot{width:min(1080px,100%);margin-top:30px;opacity:.45}
+.fr:hover .ph img{transform:scale(1.05)}
+.fr .n,.fr .tg{position:absolute;bottom:-1.7em;font:500 9px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase}
+.fr .n{left:2px;color:var(--olive-l)}
+.fr .tg{right:2px;opacity:.4}
+.loupe{position:fixed;left:0;top:0;z-index:55;pointer-events:none}
+.loupe div{position:absolute;width:200px;height:200px;margin:-100px 0 0 -100px;border-radius:50%;background-repeat:no-repeat;background-color:#000;
+  box-shadow:0 0 0 1px var(--olive-l),0 0 0 7px rgba(13,13,12,.55),0 24px 60px rgba(0,0,0,.6);opacity:0;transform:scale(.5);transition:opacity .3s,transform .45s var(--ease)}
+.loupe.on div{opacity:1;transform:none}
 
-/* ----- behind the lens ----- */
-.s-me .ph{position:absolute;left:clamp(20px,6vw,96px);top:calc(var(--bar) + 2vh);bottom:calc(var(--bar) + 2vh);width:min(40vw,70vh);background:#fff}
-.s-me .ph img{object-position:50% 25%}
-.s-me .txt{position:absolute;right:clamp(20px,6vw,96px);top:50%;transform:translateY(-50%);width:min(40vw,560px)}
-.s-me .label{color:var(--acc)}
-.s-me h2{margin:22px 0 20px;font:400 clamp(3rem,7vw,7.4rem)/.86 var(--serif);letter-spacing:-.03em}
-.s-me p{font:300 clamp(15px,1.15vw,17px)/1.6 var(--sans);opacity:.75;max-width:34ch}
-.s-me .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-.s-me .tags span{border:1px solid rgba(239,238,232,.22);padding:8px 12px;border-radius:99px;font-size:12px;letter-spacing:.04em}
-.s-me .hint-col{margin-top:22px;opacity:.38;color:inherit}
+/* ----- collection style: cinema slideshow that develops into colour (landscapes) ----- */
+.cine{position:absolute;inset:0;transform:translate3d(calc(var(--p) * -12%),0,0);will-change:transform}
+.slide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.5s var(--ease);z-index:1}
+.slide.on{opacity:1;z-index:2}
+.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform 10s linear;will-change:transform}
+.slide.on img{transform:scale(1.16) translate3d(-1.6%,-1%,0)}
+.slide:nth-child(even).on img{transform:scale(1.16) translate3d(1.6%,1%,0)}
+.slide .col{transition:opacity 3s ease 1.3s,transform 10s linear}
+.slide.on .col{opacity:1}
+.cine-shade{position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(90deg,rgba(13,13,12,.6),transparent 55%),linear-gradient(0deg,rgba(13,13,12,.75),transparent 40%)}
+.cine-head{position:absolute;z-index:4;left:var(--side);top:calc(var(--bar) + 4vh);max-width:min(44vw,600px);pointer-events:none}
+.cine-foot{position:absolute;z-index:4;left:var(--side);right:var(--side);bottom:calc(var(--bar) + 18px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.cine-cap{display:grid;gap:6px;pointer-events:none}
+.cine-cap span{transition:opacity .45s,transform .6s var(--ease)}
+.cine-cap.swap span{opacity:0;transform:translateY(12px)}
+.cine-n{color:var(--olive-l)}
+.cine-t{font:italic 400 clamp(2rem,4.2vw,4rem)/.95 var(--serif)}
+.cine-c{opacity:.7}
+.bars{display:flex;gap:6px;width:min(34vw,420px)}
+.bars button{flex:1;height:26px;display:flex;align-items:center}
+.bars i{display:block;width:100%;height:2px;background:rgba(239,238,232,.25);position:relative;overflow:hidden}
+.bars i::after{content:"";position:absolute;inset:0;background:var(--olive-l);transform:scaleX(0);transform-origin:left}
+.bars .done i::after{transform:none}
+.bars .on i::after{animation:fill 7s linear forwards}
+.s-cine.hold .bars .on i::after,.s-cine:not(.is-in) .bars .on i::after{animation-play-state:paused}
+@keyframes fill{to{transform:none}}
+
+/* ----- behind the lens: an aperture that opens ----- */
+.lens{--L:min(40vw,66vh);position:absolute;left:calc(var(--side) + 3vw);top:calc(50% - var(--L) / 2);width:var(--L);height:var(--L);--o:.06}
+.is-in .lens{--o:.44;transition:--o 2.2s var(--ease) .5s}
+html.fine .is-in .lens:hover{--o:.24;transition:--o .9s var(--ease)}
+.ring{position:absolute;inset:0;border-radius:50%}
+.r1{background:repeating-conic-gradient(rgba(239,238,232,.45) 0 .35deg,transparent .35deg 5deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 0 47%,#000 47.5% 50%,transparent 50.5%);mask-image:radial-gradient(circle,transparent 0 47%,#000 47.5% 50%,transparent 50.5%);
+  transform:rotate(calc(var(--p) * 60deg))}
+.r2{inset:4%;width:92%;height:92%;transform:rotate(calc(var(--p) * -140deg));overflow:visible}
+.r2 text{fill:rgba(239,238,232,.55);font:500 6.2px var(--sans);letter-spacing:.9px}
+.glass{position:absolute;inset:20%;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 38% 32%,#30352c,#0b0c0b 58%,#000);
+  box-shadow:0 0 0 1px rgba(169,184,99,.4),0 0 0 12px #121311,0 0 0 13px rgba(239,238,232,.1),inset 0 0 60px rgba(0,0,0,.9)}
+.glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1)}
+.glass::after{content:"";position:absolute;inset:0;z-index:3;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at 30% 24%,rgba(255,255,255,.2),transparent 32%),radial-gradient(circle at 72% 76%,rgba(169,184,99,.22),transparent 30%)}
+.glass-mark{position:absolute;inset:0;display:grid;place-items:center;font:italic 400 calc(var(--L) * .085) var(--serif);color:var(--olive-l);opacity:.75}
+.iris{position:absolute;inset:0;z-index:2;transform:rotate(calc(var(--o) * 120deg))}
+.iris i{position:absolute;left:50%;top:50%;width:100%;height:200%;transform-origin:0 0;
+  background:linear-gradient(90deg,#20221e,#0d0e0d 45%);border-left:1px solid rgba(169,184,99,.45);
+  transform:rotate(calc(var(--b) * 45deg)) translate(calc(var(--o) * 100%),0) rotate(22deg) translate(0,-50%)}
+.exif{position:absolute;left:0;right:0;bottom:-2.6em;text-align:center;opacity:.45}
+.s-lens .txt{position:absolute;right:clamp(20px,6vw,96px);top:50%;transform:translateY(-50%);width:min(40vw,540px)}
+.s-lens h2{margin:22px 0 20px;font:400 clamp(3rem,7vw,7.4rem)/.86 var(--serif);letter-spacing:-.03em}
+.about{font:300 clamp(15px,1.15vw,17px)/1.6 var(--sans);opacity:.75;max-width:34ch}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.tags span{border:1px solid rgba(239,238,232,.22);padding:8px 12px;border-radius:99px;font-size:12px;letter-spacing:.04em}
 
 /* ----- back cover ----- */
 .s-end .stage{display:flex;flex-direction:column;justify-content:center;padding:var(--bar) clamp(20px,6vw,96px)}
@@ -202,9 +279,7 @@ html.fine .cover-hint{display:block}
 .top{top:0}
 .ctrl{bottom:0;padding-bottom:env(safe-area-inset-bottom)}
 body[data-tone=light] .top,body[data-tone=light] .ctrl,body[data-tone=olive] .top,body[data-tone=olive] .ctrl{color:var(--ink)}
-.brand{text-decoration:none;display:flex;align-items:baseline;gap:10px}
-.brand .serif{font-size:22px;letter-spacing:0}
-.brand .label{opacity:.6}
+.brand{text-decoration:none;font:italic 400 24px/1 var(--serif);letter-spacing:-.01em}
 .out{text-decoration:none}
 .ctrl .nav{display:flex;align-items:center;gap:6px}
 .ctrl .arrow{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;transition:background .3s}
@@ -223,9 +298,10 @@ body[data-tone=olive] .prog i{background:var(--paper)}
 .grain{position:fixed;inset:-50%;z-index:30;pointer-events:none;background:url(assets/photos/grain.png);opacity:.07;mix-blend-mode:overlay}
 .cur{position:fixed;left:0;top:0;z-index:60;pointer-events:none;display:none;opacity:0;transition:opacity .4s}
 .cur.live{opacity:1}
+.cur.hide{opacity:0}
 .cur .ring{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;border:1px solid var(--olive-l);border-radius:50%;display:grid;place-items:center;
   transition:width .45s var(--ease),height .45s var(--ease),margin .45s var(--ease),background .45s}
-.cur .ring span{font:500 9px/1 var(--sans);letter-spacing:.24em;color:var(--ink);opacity:0;transition:opacity .3s}
+.cur .ring span{font:500 9px/1 var(--sans);letter-spacing:.22em;color:var(--ink);opacity:0;transition:opacity .3s}
 .cur.big .ring{width:84px;height:84px;margin:-42px 0 0 -42px;background:var(--olive-l)}
 .cur.big .ring span{opacity:1}
 .cur .dot{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:var(--olive-l)}
@@ -237,13 +313,19 @@ body[data-tone=olive] .prog i{background:var(--paper)}
 .ov.show{opacity:1}
 .lb{background:rgba(8,8,7,.97)}
 .lb.on{display:grid;place-items:center}
-.lb img{max-width:92vw;max-height:84vh;object-fit:contain;transform:scale(.96);transition:transform .8s var(--ease)}
+.lb img{max-width:86vw;max-height:80vh;object-fit:contain;transform:scale(.96);transition:transform .8s var(--ease),opacity .35s}
 .lb.show img{transform:none}
+.lb img.fade{opacity:0}
 .lb p{position:absolute;bottom:24px;left:20px;right:20px;text-align:center;opacity:.6}
+.lb .lb-n{position:absolute;top:28px;left:clamp(16px,3vw,40px);color:var(--olive-l)}
+.lb .lb-arrow{position:absolute;top:50%;width:52px;height:52px;margin-top:-26px;border-radius:50%;border:1px solid rgba(239,238,232,.2);font-size:20px;transition:background .3s}
+.lb .lb-arrow:hover{background:rgba(239,238,232,.1)}
+.lb .lb-prev{left:clamp(10px,2.5vw,36px)} .lb .lb-next{right:clamp(10px,2.5vw,36px)}
+.lb .lb-arrow[hidden]{display:none}
 .ov .x{position:absolute;top:14px;right:clamp(16px,3vw,40px);width:44px;height:44px;font-size:24px;color:var(--paper)}
 .toc{background:var(--ink);color:var(--paper);overflow:auto;padding:80px clamp(20px,5vw,72px) 40px}
 .toc h2{font:italic 400 clamp(2.4rem,5vw,4.4rem)/1 var(--serif);margin-bottom:34px}
-.toc ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:26px 20px}
+.toc ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:26px 20px}
 .toc button{width:100%;text-align:left}
 .toc .th{aspect-ratio:4/3;background:#222 center/cover;margin-bottom:10px;transition:transform .6s var(--ease);filter:grayscale(1)}
 .toc button:hover .th{transform:scale(.97)}
@@ -254,38 +336,54 @@ body[data-tone=olive] .prog i{background:var(--paper)}
 /* ===== SMALL SCREENS ===== */
 @media (max-width:760px){
   :root{--bar:52px;--side:20px}
-  .brand .label,.ttl,html.fine .cover-hint{display:none}
-  .mast{top:calc(var(--bar) + 4px);font-size:36vw}
+  .ttl,html.fine .cover-hint{display:none}
+  .mast{top:calc(var(--bar) + 6px);font-size:clamp(3rem,calc(250vw / var(--len,8)),40rem)}
   .cover-foot{flex-direction:column;align-items:flex-start}
   .issue{text-align:left}
   .s-word h2{font-size:11.5vw}
-  .s-feat .main,.s-feat.flip .main{left:0;right:0;width:auto;top:auto;height:62%;bottom:0}
-  .s-feat.light .main{height:calc(62% - var(--bar));bottom:var(--bar)}
-  .s-feat .word,.s-feat.flip .word{left:16px;right:auto;bottom:calc(62% - .2em);font-size:clamp(3.4rem,min(30vw,calc(150vw / var(--len,6))),9rem)}
-  .s-feat.flip .num,.s-feat.flip .cap{left:var(--side);right:auto;text-align:left}
-  .s-full .big{font-size:clamp(2.6rem,min(34vw,calc(136vw / var(--len,6))),12rem)}
-  .s-dip figure{width:40vw}
-  .s-dip .aside{display:none}
-  .film{grid-template-columns:repeat(2,1fr);row-gap:22px}
+  .dir-view{left:0;right:0;width:auto;top:var(--bar);bottom:auto;height:38%}
+  .dir-side{left:20px;right:20px;width:auto;top:calc(var(--bar) + 38%)}
+  .dir-head{padding-top:14px}
+  .dir-list{padding:9vh 0}
+  .dir-t{font-size:12vw}
+  .dir-big{font-size:15vw;bottom:16px}
+  .fan{bottom:16px;width:15vw}
+  .dir-count{top:12px}
+  .dir-hint{display:none}
+  .ghost{font-size:34vw}
+  .st-side{top:calc(var(--bar) + 10px);transform:none;width:auto;right:20px}
+  .al-title{font-size:15vw;margin:8px 0 10px}
+  .s-stack .blurb{display:none}
+  .st-count{margin-top:10px}
+  .st-cap{font-size:1.15rem}
+  .st-btns{position:absolute;top:calc(var(--bar) + 10px);right:0;margin:0}
+  .st-btns button{height:40px;min-width:40px;padding:0 12px}
+  .stack{right:auto;left:50%;top:auto;bottom:calc(var(--bar) + 6vh);width:62vw;transform:translateX(-50%)}
+  .mo-side{top:calc(var(--bar) + 10px);transform:none;width:auto;right:20px}
+  .s-sheet .blurb{display:none}
+  .chips{margin-top:14px}
+  .film,.is-in .film.rv{top:auto;bottom:calc(var(--bar) + 10px);left:20px;right:20px;width:auto;transform:none;--cols:2!important;row-gap:22px}
+  .film.rv{transform:translateY(28px)}
   .fr:nth-child(n+7){display:none}
-  .keep{top:auto;bottom:-30%;right:0}
-  .s-duo .a{left:0;right:0;width:auto;top:var(--bar);height:46%}
-  .s-duo .b{width:58vw;height:30%;bottom:calc(var(--bar) + 3vh)}
-  .s-duo .t1{top:calc(var(--bar) + 46% + 14px);left:20px;right:auto;text-align:left}
-  .s-duo .t2{display:none}
-  .s-me .ph{left:20px;right:20px;width:auto;top:calc(var(--bar) + 8px);bottom:auto;height:44%}
-  .s-me .txt{left:20px;right:20px;width:auto;top:auto;bottom:calc(var(--bar) + 12px);transform:none}
-  .s-me h2{margin:12px 0 10px}
-  .s-me .tags{margin-top:14px}
-  .s-me .hint-col{display:none}
+  .cine-head{max-width:none;right:20px}
+  .cine-foot{flex-direction:column;align-items:stretch}
+  .bars{width:100%}
+  .lens{--L:min(66vw,40vh);left:calc(50% - var(--L) / 2);top:calc(var(--bar) + 4vh)}
+  .exif{display:none}
+  .s-lens .txt{left:20px;right:20px;width:auto;top:auto;bottom:calc(var(--bar) + 12px);transform:none}
+  .s-lens h2{margin:12px 0 10px;font-size:15vw}
+  .tags{margin-top:14px}
   .s-end h2{font-size:16vw}
   .colo{flex-direction:column;gap:6px}
+  .lb .lb-arrow{top:auto;bottom:64px}
 }
-@media (max-height:560px) and (min-width:761px){.s-me h2{font-size:3.4rem}}
+@media (max-height:560px) and (min-width:761px){.s-lens h2,.al-title{font-size:3.4rem}}
 
 @media (prefers-reduced-motion:reduce){
-  .px,.drift,.drift-s,.stage{transform:none!important;opacity:1!important}
-  .rv,.mask>span,.mast .ch,.curtain,.rule,.pencil path,.ph .col{transition:none!important}
+  .px,.drift,.drift-s,.stage,.cine,.r1,.r2,.iris{transform:none!important;opacity:1!important}
+  .rv,.mask>span,.mast .ch,.rule,.col,.dir-img,.slide img,.card{transition:none!important}
+  .bars .on i::after{animation:none;transform:none}
+  .lens{--o:.44}
 }
 </style>
 </head>
@@ -293,18 +391,18 @@ body[data-tone=olive] .prog i{background:var(--paper)}
 <a class="skip" href="index.html">Back to portfolio</a>
 
 <header class="top">
-  <a class="brand" href="#cover" data-go="0"><span class="serif">Daryll</span><span class="label">Photographs</span></a>
+  <a class="brand" href="#cover" data-go="0">darrarfs</a>
   <a class="out label" href="index.html">← Portfolio</a>
 </header>
 
-<main class="deck" id="deck" tabindex="0" aria-roledescription="magazine" aria-label="Photographs">
+<main class="deck" id="deck" tabindex="0" aria-roledescription="magazine" aria-label="darrarfs — Photographs">
 <!-- CMS:photos -->
-<section class="spread dark s-cover" id="cover" data-title="Cover" data-thumb="images/portrait.jpg" aria-label="Cover">
+<section class="spread dark s-cover" id="cover" data-title="Cover" data-thumb="images/photo-sample-mountains.jpg" aria-label="Cover">
   <div class="stage">
-    <figure class="ph" id="coverph"><img class="px bw" src="images/portrait.jpg" alt="Self-portrait of Daryll holding a camera"><div class="spot" aria-hidden="true"><img class="px" src="images/portrait.jpg" alt=""></div></figure>
+    <figure class="ph" id="coverph"><img class="px bw" src="images/photo-sample-mountains.jpg" alt="Mountain ridges fading into a dawn sky"><div class="spot" aria-hidden="true"><img class="px" src="images/photo-sample-mountains.jpg" alt=""></div></figure>
     <div class="shade"></div>
     <p class="cover-hint label rv" style="--d:1500">Move — find the colour</p>
-    <h1 class="mast" aria-label="Daryll"><span class="ch" style="--i:0">D</span><span class="ch" style="--i:1">a</span><span class="ch" style="--i:2">r</span><span class="ch" style="--i:3">y</span><span class="ch" style="--i:4">l</span><span class="ch" style="--i:5">l</span></h1>
+    <h1 class="mast" style="--len:8" aria-label="darrarfs"><span class="ch" style="--i:0">d</span><span class="ch" style="--i:1">a</span><span class="ch" style="--i:2">r</span><span class="ch" style="--i:3">r</span><span class="ch" style="--i:4">a</span><span class="ch" style="--i:5">r</span><span class="ch" style="--i:6">f</span><span class="ch" style="--i:7">s</span></h1>
     <div class="cover-foot">
       <p class="cover-line drift-s"><span class="mask"><span style="--d:700">Seen,</span></span><span class="mask"><span style="--d:850"><em>not said.</em></span></span></p>
       <p class="issue label rv" style="--d:1100"><span class="no">No. 01</span>Photographs<br>Philippines</p>
@@ -313,67 +411,112 @@ body[data-tone=olive] .prog i{background:var(--paper)}
 </section>
 <section class="spread light s-word" data-title="Foreword" aria-label="Foreword">
   <div class="stage"><div class="wrap">
-    <p class="label rv">Foreword</p>
+    <p class="label acc rv">Foreword</p>
     <h2 class="drift-s"><span class="mask"><span style="--d:150">I photograph the <em>quiet</em></span></span><span class="mask"><span style="--d:300">between moments.</span></span></h2>
     <span class="rule"></span>
     <p class="sig rv" style="--d:1100">— D.C.</p>
   </div></div>
 </section>
-<section class="spread dark s-feat" data-title="Light" data-thumb="images/photo-sample-window.jpg" aria-label="Plate I">
+<section class="spread dark s-dir" data-title="Collections" data-thumb="images/photo-sample-portrait-sun.jpg" aria-label="Collections">
   <div class="stage">
-    <figure class="ph main" data-lb="images/photo-sample-window.jpg" data-cap="I — Light — Afternoon, through the window."><img class="px bw" src="images/photo-sample-window.jpg" alt="Window light falling across a dark wall" loading="lazy" decoding="async"><img class="px col" src="images/photo-sample-window.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="curtain" style="--d:100"></span></figure>
-    <p class="num label rv">Plate I</p>
-    <p class="cap rv" style="--d:250">Afternoon, through the window.</p>
-    <p class="word drift" style="--len:5"><span class="mask"><span style="--d:500">Light</span></span></p>
-  </div>
-</section>
-<section class="spread light s-dip" data-title="Return / Hush" data-thumb="images/photo-sample-arches.jpg" aria-label="Plates II and III">
-  <div class="stage">
-    <p class="aside label">Plates II — III</p>
-    <figure class="drift-s"><div class="ph " data-lb="images/photo-sample-arches.jpg" data-cap="II — Return"><img class="px bw" src="images/photo-sample-arches.jpg" alt="Arches receding into darkness" loading="lazy" decoding="async"><img class="px col" src="images/photo-sample-arches.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="curtain" style="--d:100"></span></div><figcaption class="rv" style="--d:700"><span class="serif">Return</span><span class="label">II</span></figcaption></figure>
-    <figure><div class="ph " data-lb="images/photo-sample-fog.jpg" data-cap="III — Hush"><img class="px bw" src="images/photo-sample-fog.jpg" alt="Bare trees fading into fog" loading="lazy" decoding="async"><img class="px col" src="images/photo-sample-fog.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="curtain" style="--d:350"></span></div><figcaption class="rv" style="--d:950"><span class="serif">Hush</span><span class="label">III</span></figcaption></figure>
-  </div>
-</section>
-<section class="spread dark s-full" data-title="Still." data-thumb="images/photo-sample-sea.jpg" aria-label="Plate IV">
-  <div class="stage">
-    <figure class="ph main" data-lb="images/photo-sample-sea.jpg" data-cap="IV — Still. — Low tide, last light"><img class="px bw" src="images/photo-sample-sea.jpg" alt="Calm sea at dusk with a path of light" loading="lazy" decoding="async"><img class="px col" src="images/photo-sample-sea.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure>
-    <p class="big drift" style="--len:6"><span class="mask"><span style="--d:250">Still.</span></span></p>
-    <p class="cap label rv" style="--d:900"><b>IV</b> &nbsp;·&nbsp; Low tide, last light</p>
-  </div>
-</section>
-<section class="spread light s-duo" data-title="Bloom / After hours" data-thumb="images/photo-sample-leaves.jpg" aria-label="Plates V and VI">
-  <div class="stage">
-    <figure class="ph a" data-lb="images/photo-sample-leaves.jpg" data-cap="V — Bloom"><img class="px bw" src="images/photo-sample-leaves.jpg" alt="Leaves against a bright sky" loading="lazy" decoding="async"><img class="px col" src="images/photo-sample-leaves.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="curtain" style="--d:100"></span></figure>
-    <figure class="ph b drift-s" data-lb="images/photo-sample-night.jpg" data-cap="VI — After hours"><img class="px bw" src="images/photo-sample-night.jpg" alt="City lights blurred at night" loading="lazy" decoding="async"><img class="px col" src="images/photo-sample-night.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="curtain" style="--d:450"></span></figure>
-    <p class="t1 rv" style="--d:600"><span class="label">V</span><span class="serif">Bloom</span></p>
-    <p class="t2 rv" style="--d:850"><span class="label">VI</span><span class="serif">After hours</span></p>
-  </div>
-</section>
-<section class="spread dark s-sheet" data-title="Contact sheet" data-thumb="images/photo-sample-window.jpg" aria-label="Contact sheet">
-  <div class="stage">
-    <div class="head rv"><span class="serif">Contact sheet</span><span class="label">Roll 01 · 36 exp.</span></div>
-    <div class="film rv" style="--d:150;--cols:3">
-    <div class="fr"><div class="ph" data-lb="images/photo-sample-window.jpg" data-cap="Frame 12 — Light"><img src="images/photo-sample-window.jpg" alt="Window light falling across a dark wall" loading="lazy" decoding="async"></div><span class="n">12</span></div>
-    <div class="fr"><div class="ph" data-lb="images/photo-sample-arches.jpg" data-cap="Frame 12A — Return"><img src="images/photo-sample-arches.jpg" alt="Arches receding into darkness" loading="lazy" decoding="async"></div><span class="n">12A</span></div>
-    <div class="fr"><div class="ph" data-lb="images/photo-sample-fog.jpg" data-cap="Frame 13 — Hush"><img src="images/photo-sample-fog.jpg" alt="Bare trees fading into fog" loading="lazy" decoding="async"></div><span class="n">13</span></div>
-    <div class="fr"><div class="ph" data-lb="images/photo-sample-sea.jpg" data-cap="Frame 13A — Still."><img src="images/photo-sample-sea.jpg" alt="Calm sea at dusk with a path of light" loading="lazy" decoding="async"></div><span class="n">13A</span></div>
-    <div class="fr"><div class="ph" data-lb="images/photo-sample-leaves.jpg" data-cap="Frame 14 — Bloom"><img src="images/photo-sample-leaves.jpg" alt="Leaves against a bright sky" loading="lazy" decoding="async"></div><span class="n">14</span></div>
-    <div class="fr"><div class="ph" data-lb="images/photo-sample-night.jpg" data-cap="Frame 14A — After hours"><img src="images/photo-sample-night.jpg" alt="City lights blurred at night" loading="lazy" decoding="async"></div><span class="n">14A</span>
-    <svg class="pencil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 9C30 6 8 20 9 48c1 27 25 44 50 43 25-1 37-21 33-44C88 24 70 9 46 11 30 12 20 18 16 24"/></svg>
-    <span class="keep">the one.</span></div>
+    <div class="dir-side">
+      <p class="dir-head label rv"><span>Collections</span><span class="acc">03</span></p>
+      <ol class="dir-list" data-vscroll>
+        <li><a class="dir-row on" href="#c1-portraits" data-i="0"><span class="dir-n label">01</span><span class="dir-t">Portraits</span><span class="dir-k label">People · 5 photos</span><span class="dir-go" aria-hidden="true">→</span></a></li>
+        <li><a class="dir-row" href="#c2-moments" data-i="1"><span class="dir-n label">02</span><span class="dir-t">Moments</span><span class="dir-k label">Birthdays · Weddings · Events · 6 photos</span><span class="dir-go" aria-hidden="true">→</span></a></li>
+        <li><a class="dir-row" href="#c3-landscapes" data-i="2"><span class="dir-n label">03</span><span class="dir-t">Landscapes</span><span class="dir-k label">The forte · 5 photos</span><span class="dir-go" aria-hidden="true">→</span></a></li>
+      </ol>
+      <p class="dir-hint label rv" style="--d:900">Scroll the list · open a collection</p>
     </div>
-    <p class="foot label rv" style="--d:400">Every roll, one keeper.</p>
+    <div class="dir-view rv" style="--d:200" aria-hidden="true">
+      <figure class="dir-img on" data-i="0"><img class="z bw" src="images/photo-sample-portrait-sun.jpg" alt=""><img class="z col" src="images/photo-sample-portrait-sun.jpg" alt="" aria-hidden="true"><figcaption class="dir-big">Portraits</figcaption><div class="fan"><img src="images/photo-sample-portrait-window.jpg" alt="" loading="lazy" decoding="async" style="--k:0"><img src="images/photo-sample-portrait-hat.jpg" alt="" loading="lazy" decoding="async" style="--k:1"><img src="images/photo-sample-portrait-studio.jpg" alt="" loading="lazy" decoding="async" style="--k:2"></div></figure>
+      <figure class="dir-img" data-i="1"><img class="z bw" src="images/photo-sample-lights.jpg" alt="" loading="lazy" decoding="async"><img class="z col" src="images/photo-sample-lights.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><figcaption class="dir-big">Moments</figcaption><div class="fan"><img src="images/photo-sample-rings.jpg" alt="" loading="lazy" decoding="async" style="--k:0"><img src="images/photo-sample-candles.jpg" alt="" loading="lazy" decoding="async" style="--k:1"><img src="images/photo-sample-confetti.jpg" alt="" loading="lazy" decoding="async" style="--k:2"></div></figure>
+      <figure class="dir-img" data-i="2"><img class="z bw" src="images/photo-sample-mountains.jpg" alt="" loading="lazy" decoding="async"><img class="z col" src="images/photo-sample-mountains.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><figcaption class="dir-big">Landscapes</figcaption><div class="fan"><img src="images/photo-sample-sea-dusk.jpg" alt="" loading="lazy" decoding="async" style="--k:0"><img src="images/photo-sample-lake.jpg" alt="" loading="lazy" decoding="async" style="--k:1"><img src="images/photo-sample-dunes.jpg" alt="" loading="lazy" decoding="async" style="--k:2"></div></figure>
+      <span class="dir-count label"><b>01</b> / 03</span>
+    </div>
   </div>
 </section>
-<section class="spread dark s-me" data-title="Behind the lens" data-thumb="images/profile-photo-1f2ef2.jpg" aria-label="Behind the lens">
+<section class="spread light s-stack" id="c1-portraits" data-title="Portraits" data-thumb="images/photo-sample-portrait-sun.jpg" aria-label="Portraits">
   <div class="stage">
-    <figure class="ph" data-lb="images/profile-photo-1f2ef2.jpg" data-cap="Daryll Celestial"><img class="px bw" src="images/profile-photo-1f2ef2.jpg" alt="Portrait of Daryll Celestial" loading="lazy" decoding="async"><img class="px col" src="images/profile-photo-1f2ef2.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="curtain" style="--d:100"></span></figure>
+    <p class="ghost drift" aria-hidden="true">Portraits</p>
+    <div class="st-side">
+      <p class="label acc rv">Collection 01 · People</p>
+      <h2 class="al-title"><span class="mask"><span style="--d:200">Portraits</span></span></h2>
+      <p class="blurb rv" style="--d:500">The second someone forgets the camera is there.</p>
+      <p class="st-count label rv" style="--d:650"><b class="st-i">01</b> / 05</p>
+      <p class="st-cap rv" style="--d:700" aria-live="polite">Golden — Late afternoon, backlit</p>
+      <div class="st-btns rv" style="--d:800">
+        <button type="button" class="st-prev" aria-label="Previous print">←</button>
+        <button type="button" class="st-next" aria-label="Next print">→</button>
+        <button type="button" class="st-view label">View</button>
+      </div>
+    </div>
+    <div class="stack" tabindex="0" role="group" aria-roledescription="stack of prints" aria-label="Portraits — press the arrow keys or tap to flip">
+      <figure class="card" style="--rot:-4deg" data-src="images/photo-sample-portrait-sun.jpg" data-cap="Golden — Late afternoon, backlit"><div class="print"><img class=" bw" src="images/photo-sample-portrait-sun.jpg" alt="Silhouette of a person against the sun" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-portrait-sun.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></figure>
+      <figure class="card" style="--rot:3deg" data-src="images/photo-sample-portrait-window.jpg" data-cap="Profile — Window light"><div class="print"><img class=" bw" src="images/photo-sample-portrait-window.jpg" alt="Silhouette in profile beside a window" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-portrait-window.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></figure>
+      <figure class="card" style="--rot:-1.5deg" data-src="images/photo-sample-portrait-hat.jpg" data-cap="Sunday"><div class="print"><img class=" bw" src="images/photo-sample-portrait-hat.jpg" alt="Silhouette of a person in a hat" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-portrait-hat.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></figure>
+      <figure class="card" style="--rot:5deg" data-src="images/photo-sample-portrait-studio.jpg" data-cap="Green room — Studio, one light"><div class="print"><img class=" bw" src="images/photo-sample-portrait-studio.jpg" alt="Silhouette against a green backdrop" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-portrait-studio.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></figure>
+      <figure class="card" style="--rot:-3deg" data-src="images/photo-sample-portrait-bouquet.jpg" data-cap="Held"><div class="print"><img class=" bw" src="images/photo-sample-portrait-bouquet.jpg" alt="A bouquet held in front of a white dress" loading="lazy" decoding="async"><img class=" col" src="images/photo-sample-portrait-bouquet.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></div></figure>
+    </div>
+  </div>
+</section>
+<section class="spread dark s-sheet" id="c2-moments" data-title="Moments" data-thumb="images/photo-sample-lights.jpg" aria-label="Moments">
+  <div class="stage">
+    <div class="mo-side">
+      <p class="label acc rv">Collection 02</p>
+      <h2 class="al-title"><span class="mask"><span style="--d:200">Moments</span></span></h2>
+      <p class="kicker label rv" style="--d:400">Birthdays · Weddings · Events</p>
+      <p class="blurb rv" style="--d:500">Birthdays, weddings and event coverage — the moments that only happen once.</p>
+      <div class="chips rv" style="--d:650" role="group" aria-label="Show"><button type="button" class="chip" data-f="*" aria-pressed="true">All</button><button type="button" class="chip" data-f="weddings" aria-pressed="false">Weddings</button><button type="button" class="chip" data-f="birthdays" aria-pressed="false">Birthdays</button><button type="button" class="chip" data-f="event-coverage" aria-pressed="false">Event coverage</button></div>
+      <p class="loupe-hint label rv" style="--d:800">Hover a frame — look closer</p>
+    </div>
+    <div class="film rv" style="--d:250;--cols:3">
+      <div class="fr" data-tag="weddings"><div class="ph" data-lb="images/photo-sample-lights.jpg" data-cap="First dance"><img src="images/photo-sample-lights.jpg" alt="A couple silhouetted against warm lights" loading="lazy" decoding="async"></div><span class="n">12</span><span class="tg">Weddings</span></div>
+      <div class="fr" data-tag="weddings"><div class="ph" data-lb="images/photo-sample-rings.jpg" data-cap="The rings"><img src="images/photo-sample-rings.jpg" alt="Two wedding rings" loading="lazy" decoding="async"></div><span class="n">12A</span><span class="tg">Weddings</span></div>
+      <div class="fr" data-tag="birthdays"><div class="ph" data-lb="images/photo-sample-candles.jpg" data-cap="Make a wish"><img src="images/photo-sample-candles.jpg" alt="Candles glowing on a birthday cake" loading="lazy" decoding="async"></div><span class="n">13</span><span class="tg">Birthdays</span></div>
+      <div class="fr" data-tag="birthdays"><div class="ph" data-lb="images/photo-sample-confetti.jpg" data-cap="Confetti"><img src="images/photo-sample-confetti.jpg" alt="Confetti in the air" loading="lazy" decoding="async"></div><span class="n">13A</span><span class="tg">Birthdays</span></div>
+      <div class="fr" data-tag="event-coverage"><div class="ph" data-lb="images/photo-sample-stage.jpg" data-cap="Main stage"><img src="images/photo-sample-stage.jpg" alt="Stage lights over a crowd" loading="lazy" decoding="async"></div><span class="n">14</span><span class="tg">Event coverage</span></div>
+      <div class="fr" data-tag="event-coverage"><div class="ph" data-lb="images/photo-sample-sparkler.jpg" data-cap="Send-off"><img src="images/photo-sample-sparkler.jpg" alt="Sparkler trails at night" loading="lazy" decoding="async"></div><span class="n">14A</span><span class="tg">Event coverage</span></div>
+    </div>
+  </div>
+</section>
+<section class="spread dark s-cine" id="c3-landscapes" data-title="Landscapes" data-thumb="images/photo-sample-mountains.jpg" aria-label="Landscapes">
+  <div class="stage">
+    <div class="cine">
+      <figure class="slide on" data-lb="images/photo-sample-mountains.jpg" data-cap="First light — Ridges at dawn" data-t="First light" data-c="Ridges at dawn"><img class="kb bw" src="images/photo-sample-mountains.jpg" alt="Mountain ridges fading into a dawn sky" loading="lazy" decoding="async"><img class="kb col" src="images/photo-sample-mountains.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure>
+      <figure class="slide" data-lb="images/photo-sample-sea-dusk.jpg" data-cap="Low tide — Last light on the water" data-t="Low tide" data-c="Last light on the water"><img class="kb bw" src="images/photo-sample-sea-dusk.jpg" alt="Sun setting over a calm sea" loading="lazy" decoding="async"><img class="kb col" src="images/photo-sample-sea-dusk.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure>
+      <figure class="slide" data-lb="images/photo-sample-lake.jpg" data-cap="Mirror — Still water, no wind" data-t="Mirror" data-c="Still water, no wind"><img class="kb bw" src="images/photo-sample-lake.jpg" alt="Mountains reflected in a still lake" loading="lazy" decoding="async"><img class="kb col" src="images/photo-sample-lake.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure>
+      <figure class="slide" data-lb="images/photo-sample-dunes.jpg" data-cap="Ridgeline — Hard light, soft sand" data-t="Ridgeline" data-c="Hard light, soft sand"><img class="kb bw" src="images/photo-sample-dunes.jpg" alt="Sand dunes in raking light" loading="lazy" decoding="async"><img class="kb col" src="images/photo-sample-dunes.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure>
+      <figure class="slide" data-lb="images/photo-sample-stars.jpg" data-cap="After dark — The sky, before the moon" data-t="After dark" data-c="The sky, before the moon"><img class="kb bw" src="images/photo-sample-stars.jpg" alt="Stars above a mountain ridge" loading="lazy" decoding="async"><img class="kb col" src="images/photo-sample-stars.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async"></figure>
+    </div>
+    <div class="cine-shade"></div>
+    <div class="cine-head">
+      <p class="label acc rv">Collection 03 · The forte</p>
+      <h2 class="al-title"><span class="mask"><span style="--d:200">Landscapes</span></span></h2>
+      <p class="blurb rv" style="--d:500">Where I go when I want to be quiet.</p>
+    </div>
+    <div class="cine-foot rv" style="--d:700">
+      <p class="cine-cap"><span class="cine-n label">01</span><span class="cine-t">First light</span><span class="cine-c label">Ridges at dawn</span></p>
+      <div class="bars"><button type="button" aria-label="Photo 1: First light"><i></i></button><button type="button" aria-label="Photo 2: Low tide"><i></i></button><button type="button" aria-label="Photo 3: Mirror"><i></i></button><button type="button" aria-label="Photo 4: Ridgeline"><i></i></button><button type="button" aria-label="Photo 5: After dark"><i></i></button></div>
+    </div>
+  </div>
+</section>
+<section class="spread dark s-lens" data-title="Behind the lens" aria-label="Behind the lens">
+  <div class="stage">
+    <div class="lens rv" style="--d:100" aria-hidden="true">
+      <div class="ring r1"></div>
+      <svg class="ring r2" viewBox="0 0 200 200"><defs><path id="lensArc" d="M100,100 m-86,0 a86,86 0 1,1 172,0 a86,86 0 1,1 -172,0"/></defs><text><textPath href="#lensArc">∞  ·  10  ·  5  ·  3  ·  2  ·  1.5  ·  1  ·  0.7  ·  0.5  ·  ∞  ·  10  ·  5  ·  3  ·  2  ·  1.5  ·  1  ·  0.7  ·  0.5  ·  </textPath></text></svg>
+      <div class="glass">
+        <span class="glass-mark">darrarfs</span>
+        <div class="iris"><i style="--b:0"></i><i style="--b:1"></i><i style="--b:2"></i><i style="--b:3"></i><i style="--b:4"></i><i style="--b:5"></i><i style="--b:6"></i><i style="--b:7"></i></div>
+      </div>
+      <p class="exif label">ƒ/2.8 · 1/250 · ISO 200</p>
+    </div>
     <div class="txt">
-      <p class="label rv" style="--d:300">Behind the lens</p>
+      <p class="label acc rv" style="--d:300">Behind the lens</p>
       <h2><span class="mask"><span style="--d:450">Daryll</span></span><span class="mask"><span style="--d:580"><em>Celestial</em></span></span></h2>
-      <p class="rv" style="--d:850">Photographer and developer from the Philippines. I look for light first, then the story.</p>
-      <div class="tags rv" style="--d:1000"><span>Portraits</span><span>Events</span><span>Brands</span></div>
-      <p class="hint-col label rv" style="--d:1150">Hover the photo — colour</p>
+      <p class="about rv" style="--d:850">Photographer and developer from the Philippines. I look for light first, then the story.</p>
+      <div class="tags rv" style="--d:1000"><span>Portraits</span><span>Events</span><span>Landscapes</span></div>
     </div>
   </div>
 </section>
@@ -384,7 +527,7 @@ body[data-tone=olive] .prog i{background:var(--paper)}
       <a class="btn" href="mailto:celestial.dcb@gmail.com">celestial.dcb@gmail.com <span class="arr" aria-hidden="true">→</span></a>
       <a class="lnk" href="index.html">Back to portfolio</a>
     </div>
-    <div class="colo label rv" style="--d:1000"><span>Photographs · No. 01</span><span>© Daryll Celestial</span></div>
+    <div class="colo label rv" style="--d:1000"><span>darrarfs · Photographs · No. 01</span><span>© Daryll Celestial</span></div>
   </div>
 </section>
 <p class="sample label">Sample photos</p>
@@ -402,8 +545,11 @@ body[data-tone=olive] .prog i{background:var(--paper)}
 </nav>
 
 <div class="ov lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo">
+  <span class="lb-n label"></span>
   <button class="x" type="button" aria-label="Close">×</button>
+  <button class="lb-arrow lb-prev" type="button" aria-label="Previous photo">←</button>
   <img alt="">
+  <button class="lb-arrow lb-next" type="button" aria-label="Next photo">→</button>
   <p class="label"></p>
 </div>
 <div class="ov toc" id="toc" role="dialog" aria-modal="true" aria-label="Contents">
@@ -412,8 +558,9 @@ body[data-tone=olive] .prog i{background:var(--paper)}
   <ol id="toclist"></ol>
 </div>
 
+<div class="loupe" id="loupe" aria-hidden="true"><div></div></div>
 <div class="grain" aria-hidden="true"></div>
-<div class="cur" id="cur-el" aria-hidden="true"><div class="ring"><span>VIEW</span></div><div class="dot"></div></div>
+<div class="cur" id="cur-el" aria-hidden="true"><div class="ring"><span></span></div><div class="dot"></div></div>
 
 <script>
 (() => {
@@ -421,14 +568,17 @@ body[data-tone=olive] .prog i{background:var(--paper)}
   const spreads = [...deck.querySelectorAll('.spread')];
   const N = spreads.length;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const $ = (id) => document.getElementById(id);
   const pad = (n) => String(n).padStart(2, '0');
+  const later = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
   $('tot').textContent = pad(N);
 
-  // ---- paging ----
+  // ================= paging =================
   let idx = -1, ticking = false, target = 0, animUntil = 0;
   const W = () => deck.clientWidth;
   const here = () => (performance.now() < animUntil ? target : idx);   // quick repeated presses keep counting
+  const indexOf = (id) => spreads.findIndex((s) => s.id === id);
   function go(n) {
     n = Math.max(0, Math.min(N - 1, n));
     target = n; animUntil = performance.now() + 650;
@@ -457,15 +607,22 @@ body[data-tone=olive] .prog i{background:var(--paper)}
     $('ttl').textContent = s.dataset.title || '';
     $('prev').disabled = n === 0;
     $('next').disabled = n === N - 1;
-    if (location.hash !== '#' + (n + 1)) history.replaceState(null, '', n ? '#' + (n + 1) : location.pathname);
+    history.replaceState(null, '', n ? '#' + (s.id || n + 1) : location.pathname);
+    loupeOff();
   }
   deck.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
   addEventListener('resize', () => { deck.scrollLeft = idx * W(); frame(); });
 
-  // vertical mouse wheel → one page per gesture (sideways trackpad swipes stay native)
+  // vertical mouse wheel → one page per gesture. A list that can still scroll (the directory) gets the wheel first.
   let acc = 0, lockedUntil = 0, lastWheel = 0;
   deck.addEventListener('wheel', (e) => {
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;            // sideways trackpad swipe: native
+    const vs = e.target.closest('[data-vscroll]');
+    if (vs) {
+      const can = e.deltaY > 0 ? vs.scrollTop + vs.clientHeight < vs.scrollHeight - 2 : vs.scrollTop > 1;
+      if (can) { vs._t = performance.now(); return; }
+      if (performance.now() - (vs._t || 0) < 450) { e.preventDefault(); vs._t = performance.now(); return; }   // let the list's momentum settle
+    }
     e.preventDefault();
     const t = performance.now(), quiet = t - lastWheel > 220; lastWheel = t;
     if (t < lockedUntil && !quiet) { lockedUntil = Math.max(lockedUntil, t + 120); return; }
@@ -474,8 +631,16 @@ body[data-tone=olive] .prog i{background:var(--paper)}
   }, { passive: false });
 
   addEventListener('keydown', (e) => {
-    if (document.querySelector('.ov.on')) { if (e.key === 'Escape') closeAll(); return; }
-    if (e.target.closest('a, button') && (e.key === ' ' || e.key === 'Enter')) return;
+    if ($('lb').classList.contains('on')) {
+      if (e.key === 'Escape') closeAll();
+      else if (e.key === 'ArrowRight') lbStep(1);
+      else if (e.key === 'ArrowLeft') lbStep(-1);
+      return;
+    }
+    if ($('toc').classList.contains('on')) { if (e.key === 'Escape') closeAll(); return; }
+    const st = e.target.closest && e.target.closest('.stack');
+    if (st && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); st._flip(e.key === 'ArrowRight' ? 1 : -1); return; }
+    if (e.target.closest && e.target.closest('a, button, .stack') && (e.key === ' ' || e.key === 'Enter')) return;
     const k = e.key;
     if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(k) || (k === ' ' && !e.shiftKey)) { e.preventDefault(); go(here() + 1); }
     else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(k) || (k === ' ' && e.shiftKey)) { e.preventDefault(); go(here() - 1); }
@@ -486,7 +651,7 @@ body[data-tone=olive] .prog i{background:var(--paper)}
   $('next').onclick = () => go(here() + 1);
   document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); go(+a.dataset.go); }));
 
-  // ---- overlays ----
+  // ================= overlays =================
   let lastFocus = null;
   const cur = $('cur-el');
   function open(ov) {
@@ -503,25 +668,45 @@ body[data-tone=olive] .prog i{background:var(--paper)}
     });
     if (lastFocus) lastFocus.focus({ preventScroll: true });
   }
-  document.querySelectorAll('.ov').forEach((ov) => ov.addEventListener('click', (e) => {
-    if (e.target === ov || e.target.closest('.x') || ov.id === 'lb') closeAll();
-  }));
+  $('toc').addEventListener('click', (e) => { if (e.target === $('toc') || e.target.closest('.x')) closeAll(); });
 
-  const lb = $('lb'), lbImg = lb.querySelector('img'), lbCap = lb.querySelector('p');
+  // photo viewer, with ← → through the photos of the same page
+  const lb = $('lb'), lbImg = lb.querySelector('img'), lbCap = lb.querySelector('p'), lbN = lb.querySelector('.lb-n');
+  let group = [], gi = 0;
+  function lbShow() {
+    const it = group[gi];
+    lbImg.classList.add('fade');
+    const im = new Image();
+    im.onload = im.onerror = () => { lbImg.src = it.src; lbImg.alt = it.cap; lbImg.classList.remove('fade'); };
+    im.src = it.src;
+    lbCap.textContent = it.cap;
+    lbN.textContent = group.length > 1 ? `${pad(gi + 1)} / ${pad(group.length)}` : '';
+    lb.querySelector('.lb-prev').hidden = lb.querySelector('.lb-next').hidden = group.length < 2;
+  }
+  function lbStep(d) { if (group.length > 1) { gi = (gi + d + group.length) % group.length; lbShow(); } }
+  function viewer(items, i) { group = items; gi = i; lbShow(); open(lb); }
+  lb.addEventListener('click', (e) => {
+    if (e.target.closest('.lb-prev')) lbStep(-1);
+    else if (e.target.closest('.lb-next')) lbStep(1);
+    else if (e.target === lbImg) lbStep(1);
+    else closeAll();
+  });
+  const itemsOf = (els) => els.map((el) => ({ src: el.dataset.lb || el.dataset.src, cap: el.dataset.cap || '' }));
   deck.addEventListener('click', (e) => {
     const f = e.target.closest('[data-lb]');
     if (!f) return;
-    lbImg.src = f.dataset.lb; lbImg.alt = f.dataset.cap || '';
-    lbCap.textContent = f.dataset.cap || '';
-    open(lb);
+    const sec = f.closest('.spread');
+    const els = [...sec.querySelectorAll('[data-lb]')].filter((el) => !el.closest('.off'));
+    viewer(itemsOf(els), Math.max(0, els.indexOf(f)));
   });
 
+  // contents
   const list = $('toclist');
   spreads.forEach((s, i) => {
     const li = document.createElement('li'), b = document.createElement('button'), th = document.createElement('div');
     b.type = 'button'; th.className = 'th';
     if (s.dataset.thumb) th.style.backgroundImage = `url("${s.dataset.thumb}")`;
-    else th.style.background = s.classList.contains('olive') ? 'var(--olive)' : 'var(--paper)';
+    else th.style.background = s.classList.contains('olive') ? 'var(--olive)' : s.classList.contains('light') ? 'var(--paper)' : '#1b1b19';
     const ix = document.createElement('span'); ix.className = 'ix label'; ix.textContent = pad(i + 1);
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = s.dataset.title || '';
     b.append(th, ix, nm);
@@ -533,8 +718,151 @@ body[data-tone=olive] .prog i{background:var(--paper)}
     open($('toc'));
   };
 
-  // ---- olive cursor + colour spotlight on the cover (mouse only) ----
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  // ================= collections directory =================
+  document.querySelectorAll('.s-dir').forEach((sec) => {
+    const rows = [...sec.querySelectorAll('.dir-row')], imgs = [...sec.querySelectorAll('.dir-img')];
+    const listEl = sec.querySelector('.dir-list'), count = sec.querySelector('.dir-count b');
+    let on = 0, hoverAt = 0;
+    function pick(i) {
+      if (i === on || i < 0) return;
+      const prev = imgs[on], next = imgs[i];
+      imgs.forEach((im) => im !== prev && im.classList.remove('was'));
+      next.style.transition = 'none'; next.classList.remove('was', 'on'); void next.offsetWidth; next.style.transition = '';
+      prev.classList.remove('on'); prev.classList.add('was');
+      next.classList.add('on');
+      rows.forEach((r, k) => r.classList.toggle('on', k === i));
+      if (count) count.textContent = pad(i + 1);
+      on = i;
+    }
+    rows.forEach((r, i) => {
+      r.addEventListener('mouseenter', () => { hoverAt = performance.now(); pick(i); });
+      r.addEventListener('focus', () => pick(i));
+      r.addEventListener('click', (e) => { e.preventDefault(); const t = indexOf(r.hash.slice(1)); if (t >= 0) go(t); });
+    });
+    // scrolling the list picks the row nearest its middle
+    let raf = 0;
+    listEl.addEventListener('scroll', () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (performance.now() - hoverAt < 400) return;
+        const box = listEl.getBoundingClientRect(), mid = box.top + box.height / 2;
+        let best = 0, dist = Infinity;
+        rows.forEach((r, k) => { const b = r.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - mid); if (d < dist) { dist = d; best = k; } });
+        pick(best);
+      });
+    }, { passive: true });
+  });
+
+  // ================= print stack (portraits) =================
+  document.querySelectorAll('.s-stack').forEach((sec) => {
+    const stack = sec.querySelector('.stack'), cards = [...stack.querySelectorAll('.card')];
+    const num = sec.querySelector('.st-i'), cap = sec.querySelector('.st-cap');
+    let order = cards.map((_, i) => i), busy = false;
+    function apply() {
+      order.forEach((ci, k) => { const c = cards[ci]; c.style.setProperty('--k', k); c.classList.toggle('is-top', k === 0); c.classList.toggle('deep', k > 4); });
+      const top = cards[order[0]];
+      if (num) num.textContent = pad(order[0] + 1);
+      if (cap) cap.textContent = top ? top.dataset.cap : '';
+    }
+    async function flip(d) {
+      if (busy || cards.length < 2) return; busy = true;
+      if (d > 0) {
+        const c = cards[order[0]];
+        c.style.setProperty('--fx', '150%'); c.style.setProperty('--fr', '24deg');
+        c.classList.add('fly'); await later(480);
+        c.style.transition = 'none'; c.classList.remove('fly');
+        order.push(order.shift()); apply(); void c.offsetWidth; c.style.transition = '';
+      } else {
+        const c = cards[order[order.length - 1]];
+        c.style.transition = 'none'; c.style.setProperty('--fx', '-150%'); c.style.setProperty('--fr', '-24deg'); c.classList.add('fly');
+        order.unshift(order.pop()); apply(); void c.offsetWidth; c.style.transition = '';
+        c.classList.remove('fly'); await later(450);
+      }
+      busy = false;
+    }
+    stack._flip = flip;
+    let sx = null;
+    stack.addEventListener('pointerdown', (e) => { sx = e.clientX; });
+    stack.addEventListener('pointerup', (e) => {
+      if (sx == null) return;
+      const dx = e.clientX - sx; sx = null;
+      flip(Math.abs(dx) > 40 ? (dx < 0 ? 1 : -1) : 1);
+    });
+    sec.querySelector('.st-next')?.addEventListener('click', () => flip(1));
+    sec.querySelector('.st-prev')?.addEventListener('click', () => flip(-1));
+    sec.querySelector('.st-view')?.addEventListener('click', () => viewer(itemsOf(order.map((i) => cards[i])), 0));
+    if (fine && !reduce) sec.addEventListener('mousemove', (e) => {
+      const r = stack.getBoundingClientRect();
+      stack.style.setProperty('--tx', ((e.clientX - (r.left + r.width / 2)) / innerWidth * 14).toFixed(2) + 'deg');
+      stack.style.setProperty('--ty', (-(e.clientY - (r.top + r.height / 2)) / innerHeight * 12).toFixed(2) + 'deg');
+    });
+    apply();
+  });
+
+  // ================= contact sheet: filters + loupe (moments) =================
+  const loupe = $('loupe'), lens = loupe.firstElementChild;
+  function loupeOff() { loupe.classList.remove('on'); cur.classList.remove('hide'); }
+  document.querySelectorAll('.s-sheet').forEach((sec) => {
+    const frames = [...sec.querySelectorAll('.fr')];
+    sec.querySelectorAll('.chip').forEach((chip) => chip.addEventListener('click', () => {
+      sec.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      const f = chip.dataset.f;
+      let j = 0;
+      const film = sec.querySelector('.film'), shown = frames.filter((fr) => f === '*' || fr.dataset.tag === f).length;
+      film.style.setProperty('--cols', Math.max(2, Math.min(film._cols ||= +getComputedStyle(film).getPropertyValue('--cols') || 3, shown)));
+      frames.forEach((fr) => {
+        const show = f === '*' || fr.dataset.tag === f;
+        fr.classList.toggle('off', !show);
+        fr.classList.remove('pop');
+        if (show) { void fr.offsetWidth; fr.style.setProperty('--j', j++); fr.classList.add('pop'); }
+      });
+    }));
+    if (!fine) return;
+    const Z = 2.6, R = 100;
+    sec.addEventListener('mousemove', (e) => {
+      const ph = e.target.closest('.fr .ph');
+      if (!ph || document.querySelector('.ov.on')) return loupeOff();
+      const img = ph.querySelector('img'), b = ph.getBoundingClientRect();
+      if (!img.naturalWidth) return;
+      const s = Math.max(b.width / img.naturalWidth, b.height / img.naturalHeight);
+      const dw = img.naturalWidth * s, dh = img.naturalHeight * s, ox = (b.width - dw) / 2, oy = (b.height - dh) / 2;
+      const px = e.clientX - b.left - ox, py = e.clientY - b.top - oy;
+      if (lens.dataset.src !== img.currentSrc) { lens.dataset.src = img.currentSrc; lens.style.backgroundImage = `url("${img.currentSrc}")`; }
+      lens.style.backgroundSize = `${dw * Z}px ${dh * Z}px`;
+      lens.style.backgroundPosition = `${R - px * Z}px ${R - py * Z}px`;
+      loupe.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
+      loupe.classList.add('on'); cur.classList.add('hide');
+    });
+    sec.addEventListener('mouseleave', loupeOff);
+  });
+
+  // ================= cinema slideshow (landscapes) =================
+  document.querySelectorAll('.s-cine').forEach((sec) => {
+    const slides = [...sec.querySelectorAll('.slide')], bars = [...sec.querySelectorAll('.bars button')];
+    const capBox = sec.querySelector('.cine-cap'), n = sec.querySelector('.cine-n'), t = sec.querySelector('.cine-t'), c = sec.querySelector('.cine-c');
+    let on = 0;
+    async function show(i) {
+      on = (i + slides.length) % slides.length;
+      slides.forEach((s, k) => s.classList.toggle('on', k === on));
+      bars.forEach((b, k) => { b.classList.remove('on'); b.classList.toggle('done', k < on); });
+      void bars[on].offsetWidth; bars[on].classList.add('on');
+      capBox.classList.add('swap'); await later(420);
+      n.textContent = pad(on + 1); t.textContent = slides[on].dataset.t; c.textContent = slides[on].dataset.c;
+      capBox.classList.remove('swap');
+    }
+    bars.forEach((b, k) => {
+      b.addEventListener('click', () => show(k));
+      b.querySelector('i').addEventListener('animationend', () => show(on + 1));
+    });
+    const stage = sec.querySelector('.stage');
+    stage.addEventListener('mouseenter', () => sec.classList.add('hold'));
+    stage.addEventListener('mouseleave', () => sec.classList.remove('hold'));
+    if (bars.length) bars[0].classList.add('on');
+  });
+
+  // ================= olive cursor + colour spotlight on the cover (mouse only) =================
+  if (fine) {
     document.documentElement.classList.add('fine');
     const label = cur.querySelector('span'), dot = cur.querySelector('.dot');
     const spot = document.querySelector('.spot'), coverph = $('coverph');
@@ -544,9 +872,10 @@ body[data-tone=olive] .prog i{background:var(--paper)}
       mx = e.clientX; my = e.clientY;
       cur.classList.add('live');
       const overlay = document.querySelector('.ov.on');
-      const t = e.target.closest('[data-lb]');
-      cur.classList.toggle('big', !!t && !overlay);
-      label.textContent = t && !overlay ? 'VIEW' : '';
+      const t = !overlay && e.target.closest('[data-lb], .stack, .dir-row');
+      const word = !t ? '' : t.matches('.stack') ? 'NEXT' : t.matches('.dir-row') ? 'OPEN' : 'VIEW';
+      cur.classList.toggle('big', !!word);
+      label.textContent = word;
       if (spot && coverph) {
         const r = coverph.getBoundingClientRect();
         const on = idx === 0 && !overlay && mx > r.left && mx < r.right && my > r.top && my < r.bottom;
@@ -562,8 +891,9 @@ body[data-tone=olive] .prog i{background:var(--paper)}
     })();
   }
 
-  // ---- start (a #3 in the address opens page 3) ----
-  const start = Math.max(0, Math.min(N - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  // ================= start (#3 or #c-portraits in the address opens that page) =================
+  const h = decodeURIComponent(location.hash.slice(1));
+  const start = !h ? 0 : /^\d+$/.test(h) ? Math.max(0, Math.min(N - 1, +h - 1)) : Math.max(0, indexOf(h));
   if (start) deck.scrollLeft = start * W();
   frame();
   deck.focus({ preventScroll: true });

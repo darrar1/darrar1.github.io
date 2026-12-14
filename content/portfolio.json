@@ -430,11 +430,11 @@
     "endpoint": "https://ask-dar.dardecides.workers.dev"
   },
   "photos": {
-    "masthead": "Daryll",
+    "masthead": "darrarfs",
     "issue": "No. 01",
     "place": "Philippines",
-    "cover": "images/portrait.jpg",
-    "coverAlt": "Self-portrait of Daryll holding a camera",
+    "cover": "images/photo-sample-mountains.jpg",
+    "coverAlt": "Mountain ridges fading into a dawn sky",
     "coverWords": [
       "Seen,",
       "*not said.*"
@@ -444,60 +444,147 @@
       "between moments."
     ],
     "signature": "— D.C.",
-    "plates": [
+    "albums": [
       {
-        "image": "images/photo-sample-window.jpg",
-        "title": "Light",
-        "caption": "Afternoon, through the window.",
-        "alt": "Window light falling across a dark wall",
-        "layout": "feature",
-        "keep": false
+        "title": "Portraits",
+        "kicker": "People",
+        "style": "stack",
+        "cover": "",
+        "blurb": "The second someone forgets the camera is there.",
+        "photos": [
+          {
+            "image": "images/photo-sample-portrait-sun.jpg",
+            "title": "Golden",
+            "caption": "Late afternoon, backlit",
+            "alt": "Silhouette of a person against the sun",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-portrait-window.jpg",
+            "title": "Profile",
+            "caption": "Window light",
+            "alt": "Silhouette in profile beside a window",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-portrait-hat.jpg",
+            "title": "Sunday",
+            "caption": "",
+            "alt": "Silhouette of a person in a hat",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-portrait-studio.jpg",
+            "title": "Green room",
+            "caption": "Studio, one light",
+            "alt": "Silhouette against a green backdrop",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-portrait-bouquet.jpg",
+            "title": "Held",
+            "caption": "",
+            "alt": "A bouquet held in front of a white dress",
+            "tag": ""
+          }
+        ]
       },
       {
-        "image": "images/photo-sample-arches.jpg",
-        "title": "Return",
-        "caption": "",
-        "alt": "Arches receding into darkness",
-        "layout": "pair",
-        "keep": false
+        "title": "Moments",
+        "kicker": "Birthdays · Weddings · Events",
+        "style": "sheet",
+        "cover": "",
+        "blurb": "Birthdays, weddings and event coverage — the moments that only happen once.",
+        "photos": [
+          {
+            "image": "images/photo-sample-lights.jpg",
+            "title": "First dance",
+            "caption": "",
+            "alt": "A couple silhouetted against warm lights",
+            "tag": "Weddings"
+          },
+          {
+            "image": "images/photo-sample-rings.jpg",
+            "title": "The rings",
+            "caption": "",
+            "alt": "Two wedding rings",
+            "tag": "Weddings"
+          },
+          {
+            "image": "images/photo-sample-candles.jpg",
+            "title": "Make a wish",
+            "caption": "",
+            "alt": "Candles glowing on a birthday cake",
+            "tag": "Birthdays"
+          },
+          {
+            "image": "images/photo-sample-confetti.jpg",
+            "title": "Confetti",
+            "caption": "",
+            "alt": "Confetti in the air",
+            "tag": "Birthdays"
+          },
+          {
+            "image": "images/photo-sample-stage.jpg",
+            "title": "Main stage",
+            "caption": "",
+            "alt": "Stage lights over a crowd",
+            "tag": "Event coverage"
+          },
+          {
+            "image": "images/photo-sample-sparkler.jpg",
+            "title": "Send-off",
+            "caption": "",
+            "alt": "Sparkler trails at night",
+            "tag": "Event coverage"
+          }
+        ]
       },
       {
-        "image": "images/photo-sample-fog.jpg",
-        "title": "Hush",
-        "caption": "",
-        "alt": "Bare trees fading into fog",
-        "layout": "pair",
-        "keep": false
-      },
-      {
-        "image": "images/photo-sample-sea.jpg",
-        "title": "Still.",
-        "caption": "Low tide, last light",
-        "alt": "Calm sea at dusk with a path of light",
-        "layout": "full",
-        "keep": false
-      },
-      {
-        "image": "images/photo-sample-leaves.jpg",
-        "title": "Bloom",
-        "caption": "",
-        "alt": "Leaves against a bright sky",
-        "layout": "pair",
-        "keep": false
-      },
-      {
-        "image": "images/photo-sample-night.jpg",
-        "title": "After hours",
-        "caption": "",
-        "alt": "City lights blurred at night",
-        "layout": "pair",
-        "keep": true
+        "title": "Landscapes",
+        "kicker": "The forte",
+        "style": "cinema",
+        "cover": "images/photo-sample-mountains.jpg",
+        "blurb": "Where I go when I want to be quiet.",
+        "photos": [
+          {
+            "image": "images/photo-sample-mountains.jpg",
+            "title": "First light",
+            "caption": "Ridges at dawn",
+            "alt": "Mountain ridges fading into a dawn sky",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-sea-dusk.jpg",
+            "title": "Low tide",
+            "caption": "Last light on the water",
+            "alt": "Sun setting over a calm sea",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-lake.jpg",
+            "title": "Mirror",
+            "caption": "Still water, no wind",
+            "alt": "Mountains reflected in a still lake",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-dunes.jpg",
+            "title": "Ridgeline",
+            "caption": "Hard light, soft sand",
+            "alt": "Sand dunes in raking light",
+            "tag": ""
+          },
+          {
+            "image": "images/photo-sample-stars.jpg",
+            "title": "After dark",
+            "caption": "The sky, before the moon",
+            "alt": "Stars above a mountain ridge",
+            "tag": ""
+          }
+        ]
       }
     ],
-    "sheet": true,
-    "sheetTitle": "Contact sheet",
-    "sheetNote": "Every roll, one keeper.",
-    "keepNote": "the one.",
     "aboutImage": "",
     "aboutName": [
       "Daryll",
@@ -507,7 +594,7 @@
     "tags": [
       "Portraits",
       "Events",
-      "Brands"
+      "Landscapes"
     ],
     "closing": [
       "Let's make",

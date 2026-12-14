@@ -169,17 +169,21 @@ them equal.
 **References are live** and edited in the admin page (Admin → References). Only add real quotes, with the person’s permission.
 
 
-## 12. Photographs — your photo magazine
+## 12. Photographs — darrarfs, your photo magazine
 
-`photos.html` (the **Photographs** button in the menu) is a separate black-and-white magazine for your photography. Edit it in **Admin → Photographs**:
+`photos.html` (the **Photographs** button in the menu) is a separate black-and-white magazine for your photography. Pages: cover → foreword → **collections directory** → one page per collection → behind the lens → contact. Edit it all in **Admin → Photographs**:
 
-- **Photos** — *+ Add photo*, choose the file, give it a short **Title** (shown big) and an optional **Caption**. Use **↑ Up / ↓ Down** to set the order. Upload in colour: the site shows them in black & white and brings the colour back when someone hovers or opens a photo.
-- **Layout** per photo — *Photo + big title* (tall photos), *Full screen* (wide photos), or *Side by side* (two of these in a row share one page).
-- **Circle it on the contact sheet** — marks your favourite with an olive pencil circle on the film-strip page.
-- Cover photo, cover words, foreword, "Behind the lens" text, tags and the closing words are below the list. Put `*stars*` around a word to make it olive italic.
-- The six landscape photos it starts with are **samples** (a "Sample photos" tag shows at the top until you've replaced them all) — delete them once you've added your own.
+- **Collections** — *+ Add collection*, give it a **Name**, a small line and one sentence, then pick a **Page style**:
+  - *Print stack* — prints you flip through (made for portraits)
+  - *Contact sheet* — film frames with filter buttons and a magnifier (made for events). Each photo's **Group** (e.g. Weddings, Birthdays, Event coverage) makes the filter buttons.
+  - *Full-screen slideshow* — plays by itself, each photo slowly turns from black & white to colour (made for landscapes)
+- Inside a collection, **+ Add photo** → choose the file, optional title and caption. **↑ Up / ↓ Down** sets the order (also the order of collections in the directory).
+- Upload photos in colour: the site shows them in black & white and brings the colour back on hover / in the viewer.
+- **Cover photo** — one of your best shots (not a photo of you). **Cover title** is the giant word (darrarfs).
+- **Behind the lens** — your name, a sentence and tags. The optional picture appears inside the lens when its aperture opens.
+- The photos it starts with are **samples** (a "Sample photos" tag shows at the top until none are left) — replace or delete them.
 
-Press **Preview → Photographs** to check before publishing (the preview shows the pages stacked, without animation).
+Press **Preview → Photographs** to check before publishing (the preview shows the pages stacked, without animation). If you change the cover, ask Claude to re-make `images/photos-share.jpg` (the link-preview picture).
 
 ## Share image (link preview)
 `images/share-card.jpg` (2400×1260) is what Facebook, Messenger, LinkedIn and X show when someone pastes your link — set by the `og:` tags in the `<head>` of `index.html` and `about.html`. It's a fixed picture: if you change your photo or role in the admin, ask Claude to re-make it. After replacing it, paste your link into developers.facebook.com/tools/debug and click **Scrape Again** so Facebook drops its old copy.
