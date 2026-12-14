@@ -19,7 +19,7 @@ export const attr = (s) => esc(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 export function href(u) {
   const s = String(u ?? '').trim();
   if (/^https:\/\/[^\s"'<>]+$/i.test(s) || /^mailto:[^\s"'<>]+$/i.test(s)) return attr(s);
-  if (/^(#[\w-]*|(index|about|work-[\w-]+)\.html(#[\w-]+)?)$/.test(s)) return s;
+  if (/^(#[\w-]*|(index|about|photos|work-[\w-]+)\.html(#[\w-]+)?)$/.test(s)) return s;
   return '#';
 }
 
@@ -296,6 +296,168 @@ R.caseMain = (c, p, i) => {
 };
 
 // ===========================================================================
+// Photographs (photos.html) — the magazine. Content: c.photos (Admin → Photographs).
+// The plates list is laid out automatically: "feature" = one photo + big word,
+// "full" = full screen, two "pair" photos in a row = a two-photo spread.
+// ===========================================================================
+export const PHOTO_DEFAULTS = {
+  masthead: 'Daryll', issue: 'No. 01', place: 'Philippines',
+  cover: 'images/portrait.jpg', coverAlt: 'Self-portrait of Daryll holding a camera',
+  coverWords: ['Seen,', '*not said.*'],
+  foreword: ['I photograph the *quiet*', 'between moments.'], signature: '— D.C.',
+  plates: [], sheet: true, sheetTitle: 'Contact sheet', sheetNote: 'Every roll, one keeper.', keepNote: 'the one.',
+  aboutImage: '', aboutName: ['Daryll', '*Celestial*'], aboutText: '', tags: [],
+  closing: ["Let's make", 'something', '*that stays.*'], email: '',
+};
+export const photosOf = (c) => ({ ...PHOTO_DEFAULTS, ...(c.photos || {}) });
+// *word* → <em>word</em> (olive italic). Escaped first, so nothing else gets through.
+const emph = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX',
+  'XXI', 'XXII', 'XXIII', 'XXIV', 'XXV', 'XXVI', 'XXVII', 'XXVIII', 'XXIX', 'XXX'];
+const roman = (n) => ROMAN[n] || String(n);
+const masks = (rows, d0, step = 130) => rows.map((r, i) => `<span class="mask"><span style="--d:${d0 + i * step}">${emph(r)}</span></span>`).join('');
+// split a photo list into spreads
+export function photoSpreads(plates) {
+  const list = plates.map((p, i) => ({ p, n: i + 1 })).filter((x) => src(x.p.image));
+  const out = [];
+  let pairs = 0, feats = 0;
+  for (let i = 0; i < list.length; i++) {
+    const a = list[i], b = list[i + 1];
+    if (a.p.layout === 'pair' && b && b.p.layout === 'pair') { out.push({ kind: pairs++ % 2 ? 'duo' : 'dip', a, b }); i++; }
+    else if (a.p.layout === 'full') out.push({ kind: 'full', a });
+    else out.push({ kind: 'feat', a, flip: feats++ % 2 === 1 });
+  }
+  return out;
+}
+
+R.photos = (c) => {
+  const P = photosOf(c);
+  const plates = (P.plates || []).filter((p) => src(p.image));
+  const title = (x) => x.p.title || `Plate ${roman(x.n)}`;
+  const cap = (x) => [roman(x.n), x.p.title, x.p.caption].filter(Boolean).join(' — ');
+  const img = (x, cls = 'px', lazy = true) => {
+    const s = src(x.p.image), alt = attr(x.p.alt || x.p.title || '');
+    return `<img class="${cls} bw" src="${s}" alt="${alt}"${lazy ? ' loading="lazy" decoding="async"' : ''}><img class="${cls} col" src="${s}" alt="" aria-hidden="true"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
+  };
+  const fig = (x, cls, d) => `<figure class="ph ${cls}" data-lb="${src(x.p.image)}" data-cap="${attr(cap(x))}">${img(x)}<span class="curtain" style="--d:${d}"></span></figure>`;
+  const len = (s) => Math.max(4, String(s || '').length);
+
+  const cover = src(P.cover) || 'images/portrait.jpg';
+  const letters = [...String(P.masthead || 'Daryll').slice(0, 10)].map((ch, i) => `<span class="ch" style="--i:${i}">${esc(ch)}</span>`).join('');
+  const out = [
+    `<section class="spread dark s-cover" id="cover" data-title="Cover" data-thumb="${cover}" aria-label="Cover">`,
+    '  <div class="stage">',
+    `    <figure class="ph" id="coverph"><img class="px bw" src="${cover}" alt="${attr(P.coverAlt)}"><div class="spot" aria-hidden="true"><img class="px" src="${cover}" alt=""></div></figure>`,
+    '    <div class="shade"></div>',
+    '    <p class="cover-hint label rv" style="--d:1500">Move — find the colour</p>',
+    `    <h1 class="mast" aria-label="${attr(P.masthead)}">${letters}</h1>`,
+    '    <div class="cover-foot">',
+    `      <p class="cover-line drift-s">${masks(P.coverWords || [], 700, 150)}</p>`,
+    `      <p class="issue label rv" style="--d:1100"><span class="no">${esc(P.issue)}</span>Photographs${P.place ? `<br>${esc(P.place)}` : ''}</p>`,
+    '    </div>',
+    '  </div>',
+    '</section>',
+  ];
+  if ((P.foreword || []).length) out.push(
+    '<section class="spread light s-word" data-title="Foreword" aria-label="Foreword">',
+    '  <div class="stage"><div class="wrap">',
+    '    <p class="label rv">Foreword</p>',
+    `    <h2 class="drift-s">${masks(P.foreword, 150, 150)}</h2>`,
+    '    <span class="rule"></span>',
+    P.signature ? `    <p class="sig rv" style="--d:1100">${esc(P.signature)}</p>` : null,
+    '  </div></div>',
+    '</section>');
+
+  photoSpreads(plates).forEach((s, k) => {
+    const tone = s.kind === 'full' ? 'dark' : k % 2 ? 'light' : 'dark';
+    const a = s.a, b = s.b;
+    if (s.kind === 'feat') out.push(
+      `<section class="spread ${tone} s-feat${s.flip ? ' flip' : ''}" data-title="${attr(title(a))}" data-thumb="${src(a.p.image)}" aria-label="Plate ${roman(a.n)}">`,
+      '  <div class="stage">',
+      `    ${fig(a, 'main', 100)}`,
+      `    <p class="num label rv">Plate ${roman(a.n)}</p>`,
+      a.p.caption ? `    <p class="cap rv" style="--d:250">${esc(a.p.caption)}</p>` : null,
+      a.p.title ? `    <p class="word drift" style="--len:${len(a.p.title)}"><span class="mask"><span style="--d:500">${esc(a.p.title)}</span></span></p>` : null,
+      '  </div>',
+      '</section>');
+    else if (s.kind === 'full') out.push(
+      `<section class="spread dark s-full" data-title="${attr(title(a))}" data-thumb="${src(a.p.image)}" aria-label="Plate ${roman(a.n)}">`,
+      '  <div class="stage">',
+      `    <figure class="ph main" data-lb="${src(a.p.image)}" data-cap="${attr(cap(a))}">${img(a)}</figure>`,
+      a.p.title ? `    <p class="big drift" style="--len:${len(a.p.title)}"><span class="mask"><span style="--d:250">${esc(a.p.title)}</span></span></p>` : null,
+      `    <p class="cap label rv" style="--d:900"><b>${roman(a.n)}</b>${a.p.caption ? ` &nbsp;·&nbsp; ${esc(a.p.caption)}` : ''}</p>`,
+      '  </div>',
+      '</section>');
+    else if (s.kind === 'dip') out.push(
+      `<section class="spread ${tone} s-dip" data-title="${attr(title(a))} / ${attr(title(b))}" data-thumb="${src(a.p.image)}" aria-label="Plates ${roman(a.n)} and ${roman(b.n)}">`,
+      '  <div class="stage">',
+      `    <p class="aside label">Plates ${roman(a.n)} — ${roman(b.n)}</p>`,
+      `    <figure class="drift-s">${fig(a, '', 100).replace(/^<figure/, '<div').replace(/<\/figure>$/, '</div>')}<figcaption class="rv" style="--d:700"><span class="serif">${esc(a.p.title)}</span><span class="label">${roman(a.n)}</span></figcaption></figure>`,
+      `    <figure>${fig(b, '', 350).replace(/^<figure/, '<div').replace(/<\/figure>$/, '</div>')}<figcaption class="rv" style="--d:950"><span class="serif">${esc(b.p.title)}</span><span class="label">${roman(b.n)}</span></figcaption></figure>`,
+      '  </div>',
+      '</section>');
+    else out.push(
+      `<section class="spread ${tone} s-duo" data-title="${attr(title(a))} / ${attr(title(b))}" data-thumb="${src(a.p.image)}" aria-label="Plates ${roman(a.n)} and ${roman(b.n)}">`,
+      '  <div class="stage">',
+      `    ${fig(a, 'a', 100)}`,
+      `    ${fig(b, 'b drift-s', 450)}`,
+      `    <p class="t1 rv" style="--d:600"><span class="label">${roman(a.n)}</span><span class="serif">${esc(a.p.title)}</span></p>`,
+      `    <p class="t2 rv" style="--d:850"><span class="label">${roman(b.n)}</span><span class="serif">${esc(b.p.title)}</span></p>`,
+      '  </div>',
+      '</section>');
+  });
+
+  if (P.sheet && plates.length >= 4) {
+    const frames = plates.slice(0, 8).map((p, k) => {
+      const n = `${12 + Math.floor(k / 2)}${k % 2 ? 'A' : ''}`, s = src(p.image);
+      const keep = p.keep ? `\n    <svg class="pencil" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M58 9C30 6 8 20 9 48c1 27 25 44 50 43 25-1 37-21 33-44C88 24 70 9 46 11 30 12 20 18 16 24"/></svg>\n    <span class="keep">${esc(P.keepNote)}</span>` : '';
+      return `  <div class="fr"><div class="ph" data-lb="${s}" data-cap="Frame ${n}${p.title ? ' — ' + attr(p.title) : ''}"><img src="${s}" alt="${attr(p.alt || p.title || '')}" loading="lazy" decoding="async"></div><span class="n">${n}</span>${keep}</div>`;
+    });
+    out.push(
+      `<section class="spread dark s-sheet" data-title="${attr(P.sheetTitle)}" data-thumb="${src(plates[0].image)}" aria-label="${attr(P.sheetTitle)}">`,
+      '  <div class="stage">',
+      `    <div class="head rv"><span class="serif">${esc(P.sheetTitle)}</span><span class="label">Roll 01 · 36 exp.</span></div>`,
+      `    <div class="film rv" style="--d:150;--cols:${frames.length <= 6 ? 3 : 4}">`,
+      ...frames.map((f) => '  ' + f),
+      '    </div>',
+      P.sheetNote ? `    <p class="foot label rv" style="--d:400">${esc(P.sheetNote)}</p>` : null,
+      '  </div>',
+      '</section>');
+  }
+
+  const me = src(P.aboutImage) || portrait(c);
+  out.push(
+    `<section class="spread dark s-me" data-title="Behind the lens" data-thumb="${me}" aria-label="Behind the lens">`,
+    '  <div class="stage">',
+    `    <figure class="ph" data-lb="${me}" data-cap="${attr((P.aboutName || []).join(' ').replace(/\*/g, ''))}"><img class="px bw" src="${me}" alt="Portrait of Daryll Celestial" loading="lazy" decoding="async"><img class="px col" src="${me}" alt="" aria-hidden="true" loading="lazy" decoding="async"><span class="curtain" style="--d:100"></span></figure>`,
+    '    <div class="txt">',
+    '      <p class="label rv" style="--d:300">Behind the lens</p>',
+    `      <h2>${masks(P.aboutName || [], 450)}</h2>`,
+    P.aboutText ? `      <p class="rv" style="--d:850">${esc(P.aboutText)}</p>` : null,
+    (P.tags || []).length ? `      <div class="tags rv" style="--d:1000">${P.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : null,
+    '      <p class="hint-col label rv" style="--d:1150">Hover the photo — colour</p>',
+    '    </div>',
+    '  </div>',
+    '</section>');
+
+  const mail = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(P.email || '') ? P.email : '';
+  out.push(
+    '<section class="spread olive s-end" data-title="Contact" aria-label="Contact">',
+    '  <div class="stage">',
+    `    <h2>${masks(P.closing || [], 100)}</h2>`,
+    '    <div class="row rv" style="--d:800">',
+    mail ? `      <a class="btn" href="mailto:${attr(mail)}">${esc(mail)} <span class="arr" aria-hidden="true">→</span></a>` : null,
+    '      <a class="lnk" href="index.html">Back to portfolio</a>',
+    '    </div>',
+    `    <div class="colo label rv" style="--d:1000"><span>Photographs · ${esc(P.issue)}</span><span>© Daryll Celestial</span></div>`,
+    '  </div>',
+    '</section>');
+
+  if (plates.some((p) => /photo-sample-/.test(p.image))) out.push('<p class="sample label">Sample photos</p>');
+  return lines(out);
+};
+
+// ===========================================================================
 // Region engine: <!-- CMS:name --> … <!-- /CMS:name -->  (or /* CMS:name */ in scripts)
 // ===========================================================================
 const rx = (name) => new RegExp(`([ \\t]*)(<!-- CMS:${name} -->|/\\* CMS:${name} \\*/)([\\s\\S]*?)(<!-- /CMS:${name} -->|/\\* /CMS:${name} \\*/)`);
@@ -320,6 +482,7 @@ export const norm = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
 export const PAGES = {
   'index.html': { portrait: 'portrait', heroSpec: 'hero-spec', rotFirst: 'rot-first', rot: 'rot', work: 'work', cap: 'cap', creds: 'creds', refs: 'refs' },
   'about.html': { badgePhoto: 'badge-photo', badgeStatus: 'badge-status', depth: 'depth', facts: 'facts', exp: 'exp' },
+  'photos.html': { photos: 'photos' },
 };
 export const CASE_TEMPLATE = 'work-portal.html';
 const CASE_REGIONS = { caseTitle: 'case-title', caseLoc: 'case-loc', caseMain: 'case-main', caseDoc: 'case-doc' };

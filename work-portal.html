@@ -119,6 +119,13 @@ header.scrolled{ border-color:var(--line); }
   color:var(--slate); padding:10px 14px; border-radius:3px; transition:color .2s, background .2s; }
 .nav-links .talk{ margin-left:14px; border:1px solid var(--ink); color:var(--ink); border-radius:3px; }
 .nav-links .talk:hover{ background:var(--ink); color:var(--pearl); }
+/* Photographs button — opens the photo magazine (photos.html): its olive accent hints at the other world */
+.nav-links .ph-link{ display:inline-flex; align-items:center; gap:7px; }
+.nav-links .ph-link .ph-dot{ width:7px; height:7px; border-radius:50%; background:#6b7a2a; box-shadow:0 0 0 3px rgba(107,122,42,.18); transition:transform .35s var(--ease); }
+.nav-links .ph-link:hover{ color:#6b7a2a; background:rgba(107,122,42,.10); }
+.nav-links .ph-link:hover .ph-dot{ transform:scale(1.35); }
+body.night .nav-links .ph-link .ph-dot{ background:#a9b863; box-shadow:0 0 0 3px rgba(169,184,99,.2); }
+body.night .nav-links .ph-link:hover{ color:#a9b863; background:rgba(169,184,99,.12); }
 .nav-links a.active{ color:var(--azure); }
 .nav-links a.active::after{ content:""; display:block; height:1.5px; background:var(--azure);
   margin-top:3px; border-radius:2px; animation:navmark .3s var(--ease); }
@@ -343,6 +350,7 @@ body.night{ color-scheme:dark; }
       <a href="index.html">Home</a>
       <a href="about.html">About</a>
       <a href="images/Resume.pdf" target="_blank" rel="noopener" aria-label="Resume (PDF, opens in a new tab)">Resume</a>
+      <a href="photos.html" class="ph-link" title="Photographs — my photo magazine"><span class="ph-dot" aria-hidden="true"></span>Photographs</a>
       <a href="index.html#contact" class="talk">Let's talk</a>
     </nav>
       <button class="theme-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>

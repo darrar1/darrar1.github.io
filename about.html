@@ -124,6 +124,13 @@ header.scrolled{ border-color:var(--ln); }
 .nav-links a.active{ position:relative; }
 .nav-links .talk{ margin-left:14px; border:1px solid var(--hd); color:var(--hd); }
 .nav-links .talk:hover{ background:var(--hd); color:var(--bg); }
+/* Photographs button — opens the photo magazine (photos.html): its olive accent hints at the other world */
+.nav-links .ph-link{ display:inline-flex; align-items:center; gap:7px; }
+.nav-links .ph-link .ph-dot{ width:7px; height:7px; border-radius:50%; background:#6b7a2a; box-shadow:0 0 0 3px rgba(107,122,42,.18); transition:transform .35s var(--ease); }
+.nav-links .ph-link:hover{ color:#6b7a2a; background:rgba(107,122,42,.10); }
+.nav-links .ph-link:hover .ph-dot{ transform:scale(1.35); }
+body.night .nav-links .ph-link .ph-dot{ background:#a9b863; box-shadow:0 0 0 3px rgba(169,184,99,.2); }
+body.night .nav-links .ph-link:hover{ color:#a9b863; background:rgba(169,184,99,.12); }
 .menu-btn{ display:none; background:none; border:none; cursor:pointer; padding:8px; }
 .menu-btn span{ display:block; width:24px; height:2px; background:var(--hd); margin:5px 0; }
 
@@ -581,6 +588,7 @@ body.night{ color-scheme:dark; }
       <a href="index.html">Home</a>
       <a href="about.html" class="active">About</a>
       <a href="images/Resume.pdf" target="_blank" rel="noopener" aria-label="Resume (PDF, opens in a new tab)">Resume</a>
+      <a href="photos.html" class="ph-link" title="Photographs — my photo magazine"><span class="ph-dot" aria-hidden="true"></span>Photographs</a>
       <a href="index.html#contact" class="talk">Let's talk</a>
     </nav>
     <button class="theme-btn" id="themeBtn" type="button" aria-pressed="false" aria-label="Dark mode" title="Dark mode"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg></button>

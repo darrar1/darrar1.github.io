@@ -10,7 +10,7 @@
    • Uploads: JPG/PNG/WebP checked by file signature, re-encoded (strips EXIF/GPS),
      resized; resume must be a real PDF. SVG is never accepted.
    =========================================================================== */
-import { R, buildPages, drift, slugify, logoOk, href, src, PAGES, CASE_TEMPLATE, caseFiles, BUILTIN_LOGOS } from './templates.js';
+import { R, buildPages, drift, slugify, logoOk, href, src, PAGES, CASE_TEMPLATE, caseFiles, BUILTIN_LOGOS, PHOTO_DEFAULTS } from './templates.js';
 
 // ---------- refuse to run inside another site's frame (clickjacking guard) ----------
 if (window.top !== window.self) throw new Error('Refusing to run inside a frame');
@@ -263,6 +263,40 @@ const SECTIONS = [
           ta('a', 'Answer (plain text)', 500, { req: true })] },
       url('endpoint', 'AI endpoint', { hint: 'Your Cloudflare Worker address (https://…workers.dev) — setup in CUSTOMIZE.md §11. Empty = built-in answers only.' }),
     ] },
+  { id: 'photos', label: 'Photographs', note: 'Your photo magazine (photos.html — the "Photographs" button in the menu). Upload photos in colour: the magazine shows them in black & white and brings the colour back on hover. Use ↑ ↓ to set the order. In any text below, put *stars* around a word to make it olive italic.',
+    root: (s) => (s.photos ||= structuredClone(PHOTO_DEFAULTS)),
+    fields: [
+      { k: 'plates', label: 'Photos', type: 'list', itemName: 'photo', max: 30, itemLabel: (p) => p.title || p.caption || 'Untitled photo',
+        hint: 'Layouts: "Photo + big title" suits tall photos, "Full screen" suits wide ones. Two "Side by side" photos in a row share one page.',
+        newItem: () => ({ image: '', title: '', caption: '', alt: '', layout: 'feature', keep: false }),
+        fields: [
+          img('image', 'Photo', 2000, { req: true, nameFrom: 'title' }),
+          t('title', 'Title', 16, { hint: 'One or two words, shown big — e.g. Light, Still., After hours' }),
+          t('caption', 'Caption (optional)', 70, { hint: 'A short line — e.g. Afternoon, through the window.' }),
+          t('alt', 'Describe the photo (for screen readers)', 120),
+          { k: 'layout', label: 'Layout', type: 'select', options: [['feature', 'Photo + big title'], ['full', 'Full screen'], ['pair', 'Side by side (with the next photo)']] },
+          { k: 'keep', label: 'Circle it on the contact sheet', type: 'check' },
+        ] },
+      { k: '_h1', label: 'Cover', type: 'heading' },
+      img('cover', 'Cover photo', 2000, { hint: 'A photo of you works best. Visitors with a mouse reveal its colour with the cursor.' }),
+      t('coverAlt', 'Describe the cover photo', 120),
+      t('masthead', 'Cover title', 10, { hint: 'The giant word at the top.' }),
+      { k: 'coverWords', label: 'Cover words', type: 'lines', hint: 'One per line — e.g. Seen, / *not said.*' },
+      t('issue', 'Issue', 12, { hint: 'e.g. No. 01' }), t('place', 'Place', 30),
+      { k: 'foreword', label: 'Foreword', type: 'lines', hint: 'The quote on page 2, one line per line. Empty = no foreword page.' },
+      t('signature', 'Signature', 24),
+      { k: '_h2', label: 'Contact sheet', type: 'heading' },
+      { k: 'sheet', label: 'Show the contact sheet (your first 8 photos as film frames — needs 4 or more)', type: 'check' },
+      t('sheetTitle', 'Title', 30), t('sheetNote', 'Small line under it', 60), t('keepNote', 'Note beside the circled photo', 16),
+      { k: '_h3', label: 'Behind the lens', type: 'heading' },
+      img('aboutImage', 'Your photo', 1400, { hint: 'Empty = your profile photo from Basics.' }),
+      { k: 'aboutName', label: 'Name', type: 'lines', hint: 'One per line.' },
+      ta('aboutText', 'One or two sentences', 200),
+      { k: 'tags', label: 'What you shoot', type: 'lines', hint: 'One per line, shown as small tags — e.g. Portraits' },
+      { k: '_h4', label: 'Back cover', type: 'heading' },
+      { k: 'closing', label: 'Closing words', type: 'lines', hint: 'One per line.' },
+      t('email', 'Email for the button', 80),
+    ] },
   { id: 'basics', label: 'Basics', note: 'Small bits around the site, and your resume.', root: (s) => s.basics,
     fields: [
       img('portrait', 'Profile photo', 1200, { hint: 'Shown in the Home page hero and on the About page ID badge. A portrait photo (taller than wide) with your face near the top works best.' }),
@@ -312,6 +346,7 @@ function fieldEl(obj, f) {
   const row = h('div', { class: 'field' });
 
   switch (f.type) {
+    case 'heading': row.className = 'field field-h'; row.append(h('h3', { class: 'list-h' }, f.label)); break;
     case 'text': case 'url': case 'textarea': case 'readonly': {
       const inp = f.type === 'textarea' ? h('textarea', { id, maxlength: f.max || null, rows: 3 })
         : h('input', { id, type: f.type === 'url' ? 'url' : 'text', maxlength: f.max || null, readonly: f.type === 'readonly' || null,
@@ -528,6 +563,11 @@ function validate(c) {
     if (a.email && !/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(a.email)) errs.push('Ask DAR email looks wrong');
     link(a.endpoint, 'Ask DAR AI endpoint');
   }
+  const ph = c.photos;
+  if (ph) {
+    (ph.plates || []).forEach((p, i) => req(p.image, `Photograph ${i + 1} image`));
+    if (ph.email && !/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(ph.email)) errs.push('Photographs email looks wrong');
+  }
   return errs;
 }
 
@@ -547,16 +587,20 @@ function previewHTML(path) {
 .dim,.idx::after{transform:scaleX(1)!important}.tier-logos li{opacity:1!important;scale:1!important;filter:none!important}
 .tier-scale i{transform:none!important}.cta-talk .tl{color:var(--azure)!important}
 .tlabel{opacity:1!important}</style>`;
-  return html.replace(/<head>/i, '<head>' + fix);
+  // photos.html: scripts don't run in the preview, so show the magazine pages stacked, fully revealed
+  const fixPhotos = `<style>html,body{overflow:auto!important;height:auto!important}.deck{position:static!important;display:block!important;overflow:visible!important}
+.spread{height:100vh!important}.rv,.mask>span,.mast .ch{opacity:1!important;transform:none!important}.curtain,.ctrl,.cur{display:none!important}
+.rule,.pencil path{transform:none!important;stroke-dashoffset:0!important}.top{position:absolute!important}.sample{position:absolute!important}</style>`;
+  return html.replace(/<head>/i, '<head>' + fix + (path === 'photos.html' ? fixPhotos : ''));
 }
 function openPreview() {
   let pages;
   try { pages = buildPages(state, base.files); } catch (e) { status(buildMsg(e), 'bad'); return; }
   const sel = $('#pvPage');
-  const names = { 'index.html': 'Home', 'about.html': 'About' };
+  const names = { 'index.html': 'Home', 'about.html': 'About', 'photos.html': 'Photographs' };
   sel.replaceChildren(...Object.keys(pages).map((p) => h('option', { value: p }, names[p] || `Case study · ${p}`)));
   const anchor = { projects: '#work', skills: '#skills', credentials: '#certs', references: '#refs' }[current];
-  sel.value = current === 'experience' ? 'about.html' : 'index.html';
+  sel.value = current === 'experience' ? 'about.html' : current === 'photos' ? 'photos.html' : 'index.html';
   const load = () => {
     const fr = $('#pvFrame');
     fr.onload = () => {

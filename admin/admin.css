@@ -85,6 +85,8 @@ input:focus,textarea:focus,select:focus{ border-color:var(--azure); outline:none
 .check{ display:flex; align-items:center; gap:10px; text-transform:none; letter-spacing:0; font:500 .95rem 'Inter',sans-serif; color:var(--hd); cursor:pointer; }
 .check input{ width:18px; height:18px; accent-color:var(--azure); }
 .list-h{ font-size:.95rem; margin-top:6px; }
+.field-h{ border-top:1px solid var(--ln); padding-top:18px; margin-top:10px; }
+.field-h .list-h{ margin:0; font-size:1.05rem; }
 .group{ border:1px solid var(--ln); border-radius:4px; padding:16px; display:grid; gap:14px; background:rgba(17,27,51,.5); }
 
 /* list items */

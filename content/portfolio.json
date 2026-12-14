@@ -428,5 +428,92 @@
     "principles": "Code you can read. Design you can feel. Deadlines you can trust. And AI-assisted, human-accountable: he builds with AI tools the way a carpenter uses power tools — every line is reviewed, understood, and his to maintain.",
     "faq": [],
     "endpoint": "https://ask-dar.dardecides.workers.dev"
+  },
+  "photos": {
+    "masthead": "Daryll",
+    "issue": "No. 01",
+    "place": "Philippines",
+    "cover": "images/portrait.jpg",
+    "coverAlt": "Self-portrait of Daryll holding a camera",
+    "coverWords": [
+      "Seen,",
+      "*not said.*"
+    ],
+    "foreword": [
+      "I photograph the *quiet*",
+      "between moments."
+    ],
+    "signature": "— D.C.",
+    "plates": [
+      {
+        "image": "images/photo-sample-window.jpg",
+        "title": "Light",
+        "caption": "Afternoon, through the window.",
+        "alt": "Window light falling across a dark wall",
+        "layout": "feature",
+        "keep": false
+      },
+      {
+        "image": "images/photo-sample-arches.jpg",
+        "title": "Return",
+        "caption": "",
+        "alt": "Arches receding into darkness",
+        "layout": "pair",
+        "keep": false
+      },
+      {
+        "image": "images/photo-sample-fog.jpg",
+        "title": "Hush",
+        "caption": "",
+        "alt": "Bare trees fading into fog",
+        "layout": "pair",
+        "keep": false
+      },
+      {
+        "image": "images/photo-sample-sea.jpg",
+        "title": "Still.",
+        "caption": "Low tide, last light",
+        "alt": "Calm sea at dusk with a path of light",
+        "layout": "full",
+        "keep": false
+      },
+      {
+        "image": "images/photo-sample-leaves.jpg",
+        "title": "Bloom",
+        "caption": "",
+        "alt": "Leaves against a bright sky",
+        "layout": "pair",
+        "keep": false
+      },
+      {
+        "image": "images/photo-sample-night.jpg",
+        "title": "After hours",
+        "caption": "",
+        "alt": "City lights blurred at night",
+        "layout": "pair",
+        "keep": true
+      }
+    ],
+    "sheet": true,
+    "sheetTitle": "Contact sheet",
+    "sheetNote": "Every roll, one keeper.",
+    "keepNote": "the one.",
+    "aboutImage": "",
+    "aboutName": [
+      "Daryll",
+      "*Celestial*"
+    ],
+    "aboutText": "Photographer and developer from the Philippines. I look for light first, then the story.",
+    "tags": [
+      "Portraits",
+      "Events",
+      "Brands"
+    ],
+    "closing": [
+      "Let's make",
+      "something",
+      "*that stays.*"
+    ],
+    "email": "celestial.dcb@gmail.com"
   }
 }
