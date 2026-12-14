@@ -8,7 +8,8 @@ Read `HANDOVER.md` for the design concept and history. These rules exist because
 |---|---|---|
 | Text, photos, links, skills, credentials, experience | `content/portfolio.json` + `images/` | The owner, through the admin page |
 | Markup of CMS sections | `admin/templates.js` | You (Claude), on a design request |
-| Styling, effects, everything else | the page files (`index.html`, `about.html`, `work-portal.html`) | You (Claude) |
+| Styling, effects, everything else | the page files (`index.html`, `about.html`, `work-portal.html`, `photos.html`) | You (Claude) |
+| Photo magazine (`photos.html`, "Photographs" button in the nav) — its own black/white/olive look, fonts self-hosted in `assets/photos/` | content `photos` (Admin → Photographs); markup `R.photos` in `admin/templates.js`; styles + script in `photos.html` | Owner (photos, captions, words); you (design) |
 | Chat assistant (Ask DAR) logic + look | `assistant.js`, `assistant.css` (its knowledge = `content/portfolio.json`) | You (Claude) |
 | Ask DAR AI proxy (Cloudflare Worker, deployed by the owner — not by GitHub Pages) | `worker/ask-dar-worker.js`. Never put an API key in the repo; it is the Worker secret `GEMINI_API_KEY` (the owner chose Google Gemini's free tier over Claude). Keep the `{question, history, page}` → `{answer, chips}` contract in step with `askRemote()` in `assistant.js`. | You (Claude); the owner re-pastes it into Cloudflare |
 
