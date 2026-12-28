@@ -29,6 +29,131 @@
   },
   "projects": [
     {
+      "title": "Balai Atlas & 3D Venue Planner",
+      "role": "Software Development Intern",
+      "stack": "Next.js · TypeScript · three.js",
+      "outcome": "A 3D resort map, live on balaiisabel.com: 4,556 routes, opens in 1.36 s (was 2.26 s).",
+      "desc": "An interactive 3D map with directions, a self-driving cart tour and an event planner for a lakeside resort in Batangas.",
+      "photo": "images/balai-atlas-3d.jpg",
+      "code": "",
+      "live": "https://www.balaiisabel.com/atlas",
+      "case": {
+        "file": "work-balai.html",
+        "summary": "During my internship at Club Balai Isabel, a lakeside resort in Talisay, Batangas, I turned the resort's flat map into Balai Atlas: walking, biking and driving directions, a \"you are here\" marker, a 3D model of the whole resort and a self-driving cart tour. I also built a 3D venue planner and a New Year countdown.",
+        "templateNotice": false,
+        "timeline": "Dec 2026 · 3 weeks",
+        "client": "Club Balai Isabel (internship)",
+        "year": "2026",
+        "stats": [
+          {
+            "big": "4,556",
+            "label": "place-to-place routes that work on foot, across 68 places"
+          },
+          {
+            "big": "1.36 s",
+            "label": "to open the 3D map (it took 2.26 s before)"
+          },
+          {
+            "big": "60 fps",
+            "label": "New Year countdown on the event laptop's built-in graphics"
+          }
+        ],
+        "problem": [
+          "Club Balai Isabel is a big resort: dozens of buildings, pools, halls and lanes on the shore of Taal Lake. Guests found it hard to picture the grounds before they arrived and to find their way once there, and the website's map was only a picture.",
+          "Event clients had the same gap with the halls. It was hard to imagine a room with their own tables, stage and guests before visiting the resort."
+        ],
+        "solution": [
+          "As the software development intern on the resort's new website (Next.js on Vercel), I built Balai Atlas. It gives directions on foot, by bike or by vehicle, shows where you are on the map, and turns into a 3D model of the whole resort that you can tour.",
+          "I also built a pilot 3D venue setup planner and a New Year countdown for the Lakeshore Buffet's projector. Each piece was tested, reviewed by the team and approved before release."
+        ],
+        "screens": [
+          {
+            "image": "images/balai-atlas-3d.jpg",
+            "caption": "Balai Atlas: the whole resort in 3D, with 70 places",
+            "alt": "3D model of the resort on Taal Lake with labelled buildings, pools and courts, and a search panel on the left."
+          },
+          {
+            "image": "images/balai-atlas-route-map.jpg",
+            "caption": "Walking directions on the illustrated map",
+            "alt": "Illustrated resort map with a dotted walking route from the Entrance to the Kumintang Pool, and the Directions panel."
+          },
+          {
+            "image": "images/balai-atlas-route-3d.jpg",
+            "caption": "The same route in 3D, ready to fly along",
+            "alt": "The same walking route drawn in orange across the 3D model of the resort."
+          },
+          {
+            "image": "images/balai-cart-tour.jpg",
+            "caption": "First-person cart tour, passing an e-car stop",
+            "alt": "View from the seat of a golf cart driving down a resort lane, with buntings, parked cars and an e-car stop sign."
+          },
+          {
+            "image": "images/balai-venue-planner-3d.jpg",
+            "caption": "Venue planner: a wedding reception for 290 in 3D",
+            "alt": "3D view of the Kumintang Pavilion with round banquet tables, a stage and buffet tables."
+          },
+          {
+            "image": "images/balai-countdown-photos.jpg",
+            "caption": "New Year countdown: resort photos in paper-cut frames",
+            "alt": "Countdown screen with three framed resort photos under paper-cut buntings and a timer with the Club Balai Isabel logo."
+          },
+          {
+            "image": "images/balai-countdown-last-minute.jpg",
+            "caption": "The last minute: one Filipino icon per second",
+            "alt": "Large number 34 between a paper-cut jeepney and a fisherman on a boat, on a yellow background."
+          },
+          {
+            "image": "images/balai-countdown-midnight.jpg",
+            "caption": "Midnight: 2027 over Taal Lake",
+            "alt": "Paper-cut fireworks and the year 2027 above Taal Lake, the volcano, palm trees and nipa huts."
+          }
+        ],
+        "process": [
+          {
+            "title": "Directions",
+            "text": "A* pathfinding on a walkable grid traced from the map art, with smoothing. Modes for walking, bikes and vehicles that respect one-way lanes and closed gates. Routable places: 52 to 68."
+          },
+          {
+            "title": "You are here",
+            "text": "Fitted the drawn map to 12 OpenStreetMap landmarks (about 5 m error). The marker is smoothed, snaps to lanes and re-plans as you walk. Your location never leaves your phone."
+          },
+          {
+            "title": "The 3D resort",
+            "text": "Modelled 70 places in three.js from drone photos and 20 of my own site photos, with the real lake shore and terrain heights. Day, sunset and night lighting, and a guided tour."
+          },
+          {
+            "title": "Speed",
+            "text": "Opening time from 2.26 s to 1.36 s, the longest freeze from 1.4 s to 69 ms, the map image from 599 KB to 144 KB. Quality levels and a flat-map fallback for slower devices."
+          },
+          {
+            "title": "Cart tour",
+            "text": "A self-driving, first-person golf-cart ride of about 1.3 km with 11 stops, postcards and a passport kept on the device. \"Next stop\" reaches the first stop in 6 s instead of 22."
+          },
+          {
+            "title": "Venue planner",
+            "text": "A floor plan and a walkable 3D room for the Kumintang Pavilion. Move tables, add a stage or a bar, then share a link, print it, or send the plan with an event inquiry."
+          },
+          {
+            "title": "New Year countdown",
+            "text": "A single offline file for the buffet's projector, in a Filipino paper-cut style: 32 screens, 30 approved in the first round, 60 fps on the event laptop's built-in graphics."
+          },
+          {
+            "title": "How I worked",
+            "text": "Every change on its own branch and pull request, with automated tests (900 passing at the last release), accessibility checks, and review before each release."
+          }
+        ],
+        "changed": [
+          "Balai Atlas is live at balaiisabel.com/atlas, and 3D is now the default view on computers. All 4,556 pairs of places route on foot, and 4,422 by bike and e-car.",
+          "The venue planner pilot is live, and the team has since extended it to 34 venues. The countdown is ready for the Lakeshore Buffet on New Year's Eve, with a matching card on the homepage.",
+          "What I learned: measure before optimising, test on the real hardware (the event laptop, guests' phones), and build privacy in from the start."
+        ],
+        "next": [
+          "Watch real guests use the Atlas at the front desk and on the grounds, then simplify the directions wherever they hesitate.",
+          "Bring my own photos and measured floor plans to more halls, so the venue planner looks as real as the Atlas."
+        ]
+      }
+    },
+    {
       "title": "BantAI Elderly Monitoring System",
       "role": "Full-stack developer · IoT",
       "stack": "Spring Boot · React · Expo · ESP32",
@@ -317,8 +442,10 @@
       "when": "2026 - Now",
       "key": true,
       "bullets": [
-        "IT Specialist",
-        "Software Development"
+        "Built Balai Atlas, live on balaiisabel.com: directions on foot, by bike or by vehicle, a live location marker, a 3D model of the whole resort and a self-driving cart tour.",
+        "Built a 3D venue setup planner that lets event clients lay out a hall, walk through it and send the plan with their inquiry.",
+        "Made the New Year's Eve countdown for the Lakeshore Buffet projector and the homepage, in a Filipino paper-cut style, at 60 fps on the event laptop.",
+        "Cut the 3D map's opening time from 2.26 s to 1.36 s. Every change shipped through pull requests, automated tests and review."
       ]
     },
     {
