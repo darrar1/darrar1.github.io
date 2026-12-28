@@ -14,7 +14,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<!-- CMS:case-title --><title>Balai Atlas &amp; 3D Venue Planner — Case study — Daryll Celestial</title><!-- /CMS:case-title -->
+<!-- CMS:case-title --><title>Balai Atlas — Case study — Daryll Celestial</title><!-- /CMS:case-title -->
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -369,21 +369,21 @@ body.night{ color-scheme:dark; }
       <span class="note">Case study</span>
       <span class="note-dim">Sheet W.01 — Rev 1.0</span>
     </div>
-    <h1>Balai Atlas &amp; 3D Venue Planner</h1>
-    <p class="sum">During my internship at Club Balai Isabel, a lakeside resort in Talisay, Batangas, I turned the resort's flat map into Balai Atlas: walking, biking and driving directions, a "you are here" marker, a 3D model of the whole resort and a self-driving cart tour. I also built a 3D venue planner and a New Year countdown.</p>
+    <h1>Balai Atlas</h1>
+    <p class="sum">Balai Atlas is the interactive map of Club Balai Isabel, a lakeside resort in Talisay, Batangas. It is a team project and I'm a collaborator on it, not the sole developer. As an intern I worked on its directions, live location, 3D map and cart tour. This page covers the parts I worked on.</p>
 
     <div class="meta reveal">
-      <div><small>Role</small><b>Software Development Intern</b></div>
+      <div><small>Role</small><b>Collaborator · Dev Intern</b></div>
       <div><small>Stack</small><b>Next.js · TypeScript · three.js</b></div>
-      <div><small>Timeline</small><b>Dec 2026 · 3 weeks</b></div>
-      <div><small>For</small><b>Club Balai Isabel (internship)</b></div>
+      <div><small>Timeline</small><b>Dec 2026</b></div>
+      <div><small>For</small><b>Club Balai Isabel (team project)</b></div>
       <div><small>Year</small><b>2026</b></div>
     </div>
 
     <div class="stats reveal">
       <div class="stat"><div class="big">4,556</div><p>place-to-place routes that work on foot, across 68 places</p></div>
       <div class="stat"><div class="big">1.36 s</div><p>to open the 3D map (it took 2.26 s before)</p></div>
-      <div class="stat"><div class="big">60 fps</div><p>New Year countdown on the event laptop's built-in graphics</p></div>
+      <div class="stat"><div class="big">60 fps</div><p>in the 3D resort tour, up from 43</p></div>
     </div>
   </div>
 </section>
@@ -396,13 +396,12 @@ body.night{ color-scheme:dark; }
     <div class="two reveal">
       <div>
         <h3>The problem</h3>
-        <p>Club Balai Isabel is a big resort: dozens of buildings, pools, halls and lanes on the shore of Taal Lake. Guests found it hard to picture the grounds before they arrived and to find their way once there, and the website's map was only a picture.</p>
-        <p>Event clients had the same gap with the halls. It was hard to imagine a room with their own tables, stage and guests before visiting the resort.</p>
+        <p>Club Balai Isabel is a big resort: dozens of buildings, pools, halls and lanes on the shore of Taal Lake. A picture of the map doesn't tell guests how to get from one place to another, or what the grounds look like before they arrive.</p>
       </div>
       <div>
         <h3>The solution</h3>
-        <p>As the software development intern on the resort's new website (Next.js on Vercel), I built Balai Atlas. It gives directions on foot, by bike or by vehicle, shows where you are on the map, and turns into a 3D model of the whole resort that you can tour.</p>
-        <p>I also built a pilot 3D venue setup planner and a New Year countdown for the Lakeshore Buffet's projector. Each piece was tested, reviewed by the team and approved before release.</p>
+        <p>Balai Atlas gives directions on foot, by bike or by vehicle, shows where you are on the map, and turns into a 3D model of the whole resort that you can tour.</p>
+        <p>It is a team project on the resort's website. I collaborated as an intern: I worked on my own branches, and the team reviewed, merged, released and extended the work.</p>
       </div>
     </div>
   </div>
@@ -429,22 +428,6 @@ body.night{ color-scheme:dark; }
       <div class="ph"><img src="images/balai-cart-tour.jpg" alt="View from the seat of a golf cart driving down a resort lane, with buntings, parked cars and an e-car stop sign."></div>
       <div class="cap"><b>First-person cart tour, passing an e-car stop</b><span class="note-dim">Fig. 04</span></div>
     </figure>
-    <figure class="plate reveal">
-      <div class="ph"><img src="images/balai-venue-planner-3d.jpg" alt="3D view of the Kumintang Pavilion with round banquet tables, a stage and buffet tables."></div>
-      <div class="cap"><b>Venue planner: a wedding reception for 290 in 3D</b><span class="note-dim">Fig. 05</span></div>
-    </figure>
-    <figure class="plate reveal">
-      <div class="ph"><img src="images/balai-countdown-photos.jpg" alt="Countdown screen with three framed resort photos under paper-cut buntings and a timer with the Club Balai Isabel logo."></div>
-      <div class="cap"><b>New Year countdown: resort photos in paper-cut frames</b><span class="note-dim">Fig. 06</span></div>
-    </figure>
-    <figure class="plate reveal">
-      <div class="ph"><img src="images/balai-countdown-last-minute.jpg" alt="Large number 34 between a paper-cut jeepney and a fisherman on a boat, on a yellow background."></div>
-      <div class="cap"><b>The last minute: one Filipino icon per second</b><span class="note-dim">Fig. 07</span></div>
-    </figure>
-    <figure class="plate reveal">
-      <div class="ph"><img src="images/balai-countdown-midnight.jpg" alt="Paper-cut fireworks and the year 2027 above Taal Lake, the volcano, palm trees and nipa huts."></div>
-      <div class="cap"><b>Midnight: 2027 over Taal Lake</b><span class="note-dim">Fig. 08</span></div>
-    </figure>
   </div>
 </section>
 
@@ -456,12 +439,9 @@ body.night{ color-scheme:dark; }
     <div class="plist reveal">
       <div class="prow"><span class="note">P.01</span><h3>Directions</h3><p>A* pathfinding on a walkable grid traced from the map art, with smoothing. Modes for walking, bikes and vehicles that respect one-way lanes and closed gates. Routable places: 52 to 68.</p></div>
       <div class="prow"><span class="note">P.02</span><h3>You are here</h3><p>Fitted the drawn map to 12 OpenStreetMap landmarks (about 5 m error). The marker is smoothed, snaps to lanes and re-plans as you walk. Your location never leaves your phone.</p></div>
-      <div class="prow"><span class="note">P.03</span><h3>The 3D resort</h3><p>Modelled 70 places in three.js from drone photos and 20 of my own site photos, with the real lake shore and terrain heights. Day, sunset and night lighting, and a guided tour.</p></div>
+      <div class="prow"><span class="note">P.03</span><h3>The 3D resort</h3><p>Worked on a three.js model of 70 places, using drone photos and 20 of my own site photos, with the real lake shore and terrain heights. Day, sunset and night light, and a guided tour.</p></div>
       <div class="prow"><span class="note">P.04</span><h3>Speed</h3><p>Opening time from 2.26 s to 1.36 s, the longest freeze from 1.4 s to 69 ms, the map image from 599 KB to 144 KB. Quality levels and a flat-map fallback for slower devices.</p></div>
       <div class="prow"><span class="note">P.05</span><h3>Cart tour</h3><p>A self-driving, first-person golf-cart ride of about 1.3 km with 11 stops, postcards and a passport kept on the device. "Next stop" reaches the first stop in 6 s instead of 22.</p></div>
-      <div class="prow"><span class="note">P.06</span><h3>Venue planner</h3><p>A floor plan and a walkable 3D room for the Kumintang Pavilion. Move tables, add a stage or a bar, then share a link, print it, or send the plan with an event inquiry.</p></div>
-      <div class="prow"><span class="note">P.07</span><h3>New Year countdown</h3><p>A single offline file for the buffet's projector, in a Filipino paper-cut style: 32 screens, 30 approved in the first round, 60 fps on the event laptop's built-in graphics.</p></div>
-      <div class="prow"><span class="note">P.08</span><h3>How I worked</h3><p>Every change on its own branch and pull request, with automated tests (900 passing at the last release), accessibility checks, and review before each release.</p></div>
     </div>
     <div class="bridge reveal"><a href="#outcome" aria-label="04 Outcome">04 <span class="ar" aria-hidden="true">↓</span></a></div>
   </div>
@@ -476,13 +456,11 @@ body.night{ color-scheme:dark; }
       <div>
         <h3>What changed</h3>
         <p>Balai Atlas is live at balaiisabel.com/atlas, and 3D is now the default view on computers. All 4,556 pairs of places route on foot, and 4,422 by bike and e-car.</p>
-        <p>The venue planner pilot is live, and the team has since extended it to 34 venues. The countdown is ready for the Lakeshore Buffet on New Year's Eve, with a matching card on the homepage.</p>
-        <p>What I learned: measure before optimising, test on the real hardware (the event laptop, guests' phones), and build privacy in from the start.</p>
+        <p>What I learned: measure before optimising, test on real devices, and build privacy in from the start.</p>
       </div>
       <div>
         <h3>What I'd do next</h3>
         <p>Watch real guests use the Atlas at the front desk and on the grounds, then simplify the directions wherever they hesitate.</p>
-        <p>Bring my own photos and measured floor plans to more halls, so the venue planner looks as real as the Atlas.</p>
         <div style="display:flex; gap:14px; margin-top:22px; flex-wrap:wrap;">
           <a href="https://www.balaiisabel.com/atlas" target="_blank" rel="noopener" class="btn">Live <span class="ar" aria-hidden="true">↗</span></a>
         </div>
@@ -495,7 +473,7 @@ body.night{ color-scheme:dark; }
 <section class="nextproj" style="padding-top:20px;">
   <div class="wrap">
     <span class="note reveal">Next sheet</span>
-    <h2 class="reveal">W.02 —<br><span class="outline">BantAI Elderly Monitoring System</span></h2>
+    <h2 class="reveal">W.02 —<br><span class="outline">Balai Venue Planner</span></h2>
     <div class="row2 reveal">
       <a href="index.html#work" class="btn btn-solid"><span aria-hidden="true">←</span> All work</a>
       <a href="index.html#contact" class="btn">Contact <span class="ar" aria-hidden="true">→</span></a>
