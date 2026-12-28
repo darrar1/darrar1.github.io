@@ -204,7 +204,7 @@
       "stack": "Next.js · TypeScript · SVG",
       "outcome": "An animated map from seven cities to the resort, in about ten seconds. In review.",
       "desc": "An animated map for the resort's Directions page: flights to Manila, then the roads to Taal Lake.",
-      "photo": "",
+      "photo": "images/balai-how-to-get-here.jpg",
       "code": "",
       "live": "",
       "case": {
@@ -235,7 +235,13 @@
           "One quiet picture that plays when it comes into view. Planes fly to Manila, the map glides into Luzon, and the roads from NLEX, Manila and Lucena are drawn to the resort.",
           "Written directions for flying in, driving and taking the bus stay in three closed lines under the map, for guests who want the details."
         ],
-        "screens": [],
+        "screens": [
+          {
+            "image": "images/balai-how-to-get-here.jpg",
+            "caption": "Preview, in review: travel times still to be confirmed",
+            "alt": "Pale map of Luzon with dashed routes from NLEX, Manila and Lucena through Tanauan to Club Balai Isabel on Taal Lake."
+          }
+        ],
         "process": [
           {
             "title": "Too much, then less",
